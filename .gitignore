@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 dist/
 Portfolio-Preview.html
+
+# Local-only Visual CMS Studio & security/backup files (kept on local Mac only)
+scripts/studio.py
+src/studio.html
+.studio-auth.json
+.studio-backups/
