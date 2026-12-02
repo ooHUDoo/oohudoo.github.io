@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HUD Chen 陈喆 — Director · MV / Commercial / Multimedia &amp; Concert</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- STYLES -->
+</head>
+<body data-lang="en" data-route="home" data-chrome="acid" class="loading-active">
+  <!-- UNIFIED FULLSCREEN WEBGL CANVAS (LIQUID LOADING + ACID RIPPLES + HOME 3D SWARM + FISHEYE GRID + REVERSE-FISHEYE LIST) -->
+  <canvas id="gl-canvas"></canvas>
+
+  <!-- FLOATING LIQUID GLASS NAVIGATION BAR -->
+  <header class="top-bar" id="top-bar">
+    <!-- Left Cluster: Brand + Primary Navigation + EN/中文 -->
+    <div class="left-cluster">
+      <div class="top-bar__capsule liquid-glass brand-capsule">
+        <button class="brand-mark" id="brand-home-btn" type="button" aria-label="Go Home">
+          <span class="brand-dot"></span>
+          <span data-i18n="brandName">HUD CHEN</span>
+        </button>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="pill-btn nav-btn is-active" data-nav="home" type="button" data-i18n="navHome">HOME</button>
+        <button class="pill-btn nav-btn" data-nav="works" type="button" data-i18n="navWorks">WORKS</button>
+        <button class="pill-btn nav-btn" data-nav="info" type="button" data-i18n="navInfo">INFO</button>
+        <button class="pill-btn lang-toggle" id="lang-btn" type="button" aria-label="Switch language">EN / 中</button>
+      </div>
+    </div>
+
+    <!-- Center Slot: Works GRID/LIST Switch OR Detail Back + Canvas Theme Switch -->
+    <div class="center-slot">
+      <div class="top-bar__capsule liquid-glass mode-switch" id="mode-switch" data-mode="grid">
+        <div class="mode-switch__indicator"></div>
+        <button class="pill-btn mode-switch__btn is-active" data-mode="grid" type="button" data-i18n="modeGrid">GRID</button>
+        <button class="pill-btn mode-switch__btn" data-mode="list" type="button" data-i18n="modeList">LIST</button>
+      </div>
+
+      <div class="top-bar__capsule liquid-glass detail-bar-capsule" id="detail-bar-capsule">
+        <button class="pill-btn" id="detail-back-btn" type="button" data-i18n="backToWorks">← WORKS</button>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="pill-btn theme-btn" data-theme="dark" type="button" data-i18n="themeDark">DARK CINEMA</button>
+        <button class="pill-btn theme-btn" data-theme="light" type="button" data-i18n="themeLight">GALLERY PAPER</button>
+      </div>
+    </div>
+
+    <!-- Right Cluster: Download PDF + Replay 3D Liquid Loading -->
+    <div class="right-cluster">
+      <button class="top-bar__capsule liquid-glass pill-btn pdf-btn" id="pdf-open-btn" type="button">
+        ↓ <span data-i18n="pdfOpen">DOWNLOAD PDF</span>
+      </button>
+      <button class="top-bar__capsule liquid-glass pill-btn replay-btn" id="replay-loading-btn" type="button" title="Replay 3D Liquid Intro">
+        ↻ <span data-i18n="replayLoading">INTRO</span>
+      </button>
+    </div>
+
+    <!-- Always-Visible Category Tabs (Works Route) -->
+    <nav class="cat-bar" id="cat-bar" aria-label="Categories">
+      <div class="top-bar__capsule liquid-glass cat-bar__capsule">
+        <button class="pill-btn cat-tab is-active" data-cat="all" type="button"><span data-i18n="catAll">ALL</span><span class="cat-tab__count"></span></button>
+        <button class="pill-btn cat-tab" data-cat="film" type="button"><span data-i18n="catFilm">MV &amp; AD</span><span class="cat-tab__count"></span></button>
+        <button class="pill-btn cat-tab" data-cat="stage" type="button"><span data-i18n="catStage">CONCERT</span><span class="cat-tab__count"></span></button>
+        <button class="pill-btn cat-tab" data-cat="exp" type="button"><span data-i18n="catExp">MULTIMEDIA</span><span class="cat-tab__count"></span></button>
+        <button class="pill-btn cat-tab cat-tab--award" data-cat="awards" type="button"><span data-i18n="catAwards">AWARDS</span><span class="cat-tab__count"></span></button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HOME SWARM MINIMAL EDITORIAL HUD -->
+  <section id="home-hud" aria-label="Home overview">
+    <div class="home-bottom-row">
+      <div class="home-editorial">
+        <div class="home-kicker">
+          <span class="home-kicker__pulse"></span>
+          <span data-i18n="homeTag">DIRECTOR · MV / COMMERCIAL / MULTIMEDIA &amp; CONCERT</span>
+        </div>
+        <h1 class="home-headline">
+          <span data-i18n="homeHeadlineA">BETWEEN</span><br />
+          <span class="home-headline__outline" data-i18n="homeHeadlineB">IMAGES &amp; SPACES</span>
+        </h1>
+      </div>
+
+      <div class="home-cta-group">
+        <button class="pill-btn home-explore-btn" id="home-explore-btn" type="button" data-i18n="homeExplore">EXPLORE WORKS ↗</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORKS LIST MODE OVERLAY (BORDERLESS TYPOGRAPHY WITH PER-CHARACTER SCROLL WAVE INERTIA) -->
+  <main id="list-layer" aria-label="Works list">
+    <div id="list-track"></div>
+  </main>
+
+  <!-- DIRECTOR'S CUT MODULAR EDITORIAL DETAIL PAGE -->
+  <article id="detail-view" data-theme="dark" aria-label="Project detail"></article>
+
+  <!-- INFO & CONTACT PAGE -->
+  <section id="info-view" aria-label="Director info and contact"></section>
+
+  <!-- SUBTLE SCROLL TELEMETRY HINT -->
+  <div class="scroll-hint" id="scroll-hint">
+    <span class="scroll-hint__line"></span>
+    <span id="scroll-hint-text">HOVER CARDS TO SURFACE · DRAG TO STEER SWARM</span>
+  </div>
+
+  <!-- BOTTOM-RIGHT OPTICS & PHYSICS LAB DRAWER -->
+  <aside class="optics-wrap" id="optics-wrap">
+    <div class="optics-panel liquid-glass" id="optics-panel">
+      <div class="optics-panel__head">
+        <span data-i18n="opticsTitle">OPTICS &amp; PHYSICS LAB</span>
+        <span>120FPS GLSL</span>
+      </div>
+
+      <div class="optics-row">
+        <div class="optics-row__label">
+          <span data-i18n="sliderSwarm">Swarm Drift Speed</span>
+          <span class="optics-row__val" id="val-swarm">1.00</span>
+        </div>
+        <input class="optics-slider" id="slider-swarm" type="range" min="0.2" max="2.4" step="0.05" value="1.00" />
+      </div>
+
+      <div class="optics-row">
+        <div class="optics-row__label">
+          <span data-i18n="sliderRipple">Pixel Wave Ripples</span>
+          <span class="optics-row__val" id="val-ripple">1.00</span>
+        </div>
+        <input class="optics-slider" id="slider-ripple" type="range" min="0" max="1.8" step="0.05" value="1.00" />
+      </div>
+
+      <div class="optics-row">
+        <div class="optics-row__label">
+          <span data-i18n="sliderFisheye">Fisheye Curvature</span>
+          <span class="optics-row__val" id="val-fisheye">1.15</span>
+        </div>
+        <input class="optics-slider" id="slider-fisheye" type="range" min="0" max="2.2" step="0.05" value="1.15" />
+      </div>
+
+      <div class="optics-row">
+        <div class="optics-row__label">
+          <span data-i18n="sliderChroma">Chromatic Aberration</span>
+          <span class="optics-row__val" id="val-chroma">0.55</span>
+        </div>
+        <input class="optics-slider" id="slider-chroma" type="range" min="0" max="1.6" step="0.05" value="0.55" />
+      </div>
+
+      <div class="optics-row">
+        <div class="optics-row__label">
+          <span data-i18n="sliderInertia">List Wave Inertia</span>
+          <span class="optics-row__val" id="val-inertia">1.25</span>
+        </div>
+        <input class="optics-slider" id="slider-inertia" type="range" min="0" max="2.4" step="0.05" value="1.25" />
+      </div>
+
+      <button class="pill-btn optics-lab-btn" id="open-liquid-lab-btn" type="button" data-i18n="openLiquidLab">
+        ✦ 3D LIQUID MORPH STUDIO
+      </button>
+    </div>
+
+    <button class="liquid-glass optics-toggle" id="optics-toggle" type="button">
+      <span class="optics-toggle__icon"></span>
+      <span data-i18n="opticsBtn">OPTICS</span>
+    </button>
+  </aside>
+
+  <!-- COOL-WHITE 3D PEARLESCENT LIQUID LOADING UI OVERLAY -->
+  <section id="loading-ui" aria-label="Loading sequence">
+    <div class="loading-top">
+      <span>OPTICAL SEQUENCE // 01</span>
+      <span id="loading-mode-badge">PEARLESCENT SDF · THIN-FILM</span>
+    </div>
+
+    <div class="loading-arc-wrap" id="loading-arc-wrap">
+      <svg class="loading-arc-svg" viewBox="0 0 400 400">
+        <defs>
+          <linearGradient id="pearl-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8aeaff" />
+            <stop offset="48%" stop-color="#f7a8e8" />
+            <stop offset="100%" stop-color="#b9a9ff" />
+          </linearGradient>
+        </defs>
+        <circle class="loading-arc-ring" cx="200" cy="200" r="184" stroke-dasharray="2 8" />
+        <circle class="loading-arc-ring" cx="200" cy="200" r="168" />
+        <circle class="loading-arc-progress" id="loading-arc-circle" cx="200" cy="200" r="168" stroke-dasharray="1055.58" stroke-dashoffset="1055.58" />
+        <line x1="200" y1="22" x2="200" y2="30" stroke="rgba(20,25,35,0.28)" stroke-width="1" />
+        <line x1="200" y1="370" x2="200" y2="378" stroke="rgba(20,25,35,0.28)" stroke-width="1" />
+        <line x1="22" y1="200" x2="30" y2="200" stroke="rgba(20,25,35,0.28)" stroke-width="1" />
+        <line x1="370" y1="200" x2="378" y2="200" stroke="rgba(20,25,35,0.28)" stroke-width="1" />
+      </svg>
+    </div>
+
+    <div class="loading-telemetry" id="loading-telemetry">
+      <div class="loading-percent" id="loading-percent">00%</div>
+      <div class="loading-phase" id="loading-phase">SYNTHESIZING LIQUID OPTICS</div>
+    </div>
+
+    <div class="loading-controls">
+      <div class="loading-controls__group liquid-glass liquid-glass--lab">
+        <button class="pill-btn" id="hold-liquid-btn" type="button" data-i18n="holdLiquid">HOLD LIQUID</button>
+        <button class="pill-btn enter-site-btn" id="enter-site-btn" type="button" data-i18n="enterSite">ENTER SITE ↗</button>
+      </div>
+
+      <div class="morph-pills liquid-glass liquid-glass--lab" id="morph-pills">
+        <button class="pill-btn is-active" data-morph="-1" type="button" data-i18n="morphAuto">AUTO</button>
+        <button class="pill-btn" data-morph="0" type="button" data-i18n="morphRibbon">RIBBON</button>
+        <button class="pill-btn" data-morph="1" type="button" data-i18n="morphTorus">TORUS</button>
+        <button class="pill-btn" data-morph="2" type="button" data-i18n="morphMeta">METABALLS</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDIO K95 MAGNETIC RING CURSOR + LIQUID GLASS HOVER PILL -->
+  <div id="cursor-root" aria-hidden="true">
+    <div class="cursor-ring"></div>
+    <div class="cursor-pill">
+      <span class="cursor-pill__arrow">↗</span>
+      <div class="cursor-pill__meta">
+        <span class="cursor-pill__title" id="cursor-title">OPEN CIRCUIT</span>
+        <span class="cursor-pill__role" id="cursor-role">Show Direction · Stage Visuals</span>
+        <span class="cursor-pill__award" id="cursor-award"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CINEMA STILL INSPECTOR LIGHTBOX (FOR CONTACT SHEETS & FULL-BLEED FRAMES) -->
+  <div id="still-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="still-modal__img-wrap">
+      <img id="still-modal-img" alt="Inspected cinema still" />
+      <video id="still-modal-video" autoplay loop muted playsinline style="display:none;"></video>
+    </div>
+    <div class="still-modal__bar">
+      <button class="pill-btn" id="still-prev-btn" type="button" data-i18n="stillPrev">← PREV</button>
+      <span id="still-modal-caption">01A · 00:00:14:02</span>
+      <button class="pill-btn" id="still-next-btn" type="button" data-i18n="stillNext">NEXT →</button>
+      <button class="pill-btn" id="still-close-btn" type="button" data-i18n="stillClose">CLOSE · ESC</button>
+    </div>
+  </div>
+
+  <!-- PORTFOLIO PDF BUILDER MODAL -->
+  <div id="pdf-modal" role="dialog" aria-modal="true" aria-hidden="true"></div>
+
+  <!-- APP -->
+</body>
+</html>

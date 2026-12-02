@@ -1,0 +1,98 @@
+/* ============================================================================
+   DESIGN TOKENS, TYPOGRAPHY LADDER (EN / ZH) & RESET
+   ============================================================================ */
+:root {
+  --acid: #c5f71c;
+  --acid-deep: #b6ea12;
+  --gold: #e5c46d;
+  --gold-deep: #9a7322;
+  --gold-soft: rgba(229, 196, 109, 0.14);
+  --gold-border: rgba(229, 196, 109, 0.42);
+  --silver: #d4dce8;
+  --silver-deep: #5a6475;
+  --lab-white: #f3f5f8;
+  --cinema-dark: #090a0d;
+  --cinema-surface: #12141a;
+  --cinema-ink: #f1f2ed;
+  --cinema-muted: rgba(241, 242, 237, 0.56);
+  --cinema-hairline: rgba(241, 242, 237, 0.14);
+
+  --paper-light: #f3f4ef;
+  --paper-surface: #e9ebe4;
+  --paper-ink: #0d0f0c;
+  --paper-muted: rgba(13, 15, 12, 0.56);
+  --paper-hairline: rgba(13, 15, 12, 0.12);
+
+  --ink: #0b0d09;
+  --ink-muted: rgba(11, 13, 9, 0.58);
+
+  --glass-bg: rgba(255, 255, 255, 0.34);
+  --glass-bg-light: rgba(255, 255, 255, 0.68);
+  --glass-bg-dark: rgba(19, 22, 28, 0.58);
+  --glass-border: rgba(255, 255, 255, 0.58);
+  --glass-border-dark: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 14px 40px rgba(11, 13, 9, 0.09), 0 2px 8px rgba(11, 13, 9, 0.05);
+
+  --font-display: 'Space Grotesk', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --mx: 50%;
+  --my: 50%;
+  --gutter: clamp(20px, 4.4vw, 68px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--lab-white);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+body.allow-select {
+  user-select: text;
+}
+
+body.custom-cursor-active {
+  cursor: none;
+}
+body.custom-cursor-active a,
+body.custom-cursor-active button,
+body.custom-cursor-active input,
+body.custom-cursor-active .list-row,
+body.custom-cursor-active .cs-card,
+body.custom-cursor-active .next-portal,
+body.custom-cursor-active .compare-stage {
+  cursor: none;
+}
+
+/* Unified Fullscreen WebGL Canvas */
+#gl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-route="detail"] #gl-canvas,
+body[data-route="info"] #gl-canvas {
+  opacity: 0;
+}
+body.loading-active #gl-canvas {
+  opacity: 1 !important;
+}

@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUD Chen 陈喆 — 作品内容管理后台 / Visual CMS Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090a0d;
+      --panel: #111319;
+      --panel-2: #171a22;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --ink: #f1f3ee;
+      --muted: rgba(241, 243, 238, 0.56);
+      --acid: #c5f71c;
+      --danger: #ff5d5d;
+      --warn: #ffcf5c;
+      --font-sans: 'Inter', 'Noto Sans SC', -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', 'Noto Sans SC', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.36; cursor: not-allowed; }
+
+    .studio-shell {
+      display: grid;
+      grid-template-columns: 312px minmax(0, 1fr);
+      grid-template-rows: 62px minmax(0, 1fr);
+      height: 100vh;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      background: rgba(13, 15, 20, 0.94);
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--acid);
+      box-shadow: 0 0 12px rgba(197, 247, 28, 0.6);
+    }
+    .brand-title { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.08em; font-size: 13px; }
+    .brand-sub { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .opt-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03); user-select: none; cursor: pointer;
+    }
+    .opt-toggle input { accent-color: var(--acid); }
+
+    .status-pill {
+      font-family: var(--font-mono); font-size: 11px;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .status-pill.is-dirty { color: var(--warn); border-color: rgba(255, 207, 92, 0.45); }
+    .status-pill.is-saved { color: var(--acid); border-color: rgba(197, 247, 28, 0.45); }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+    .btn-primary { background: var(--acid); color: #0b0d09; border-color: var(--acid); font-weight: 600; }
+    .btn-primary:hover:not(:disabled) { background: #d8ff4d; }
+    .btn-danger { border-color: rgba(255, 93, 93, 0.4); color: var(--danger); background: rgba(255, 93, 93, 0.08); }
+    .btn-danger:hover:not(:disabled) { background: rgba(255, 93, 93, 0.2); }
+    .btn-sm { padding: 5px 10px; font-size: 10.5px; }
+    .btn-xs { padding: 3px 7px; font-size: 10px; }
+
+    /* SIDEBAR */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-head {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-head span { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--muted); }
+    .project-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .proj-item {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+    .proj-item:hover { background: rgba(255, 255, 255, 0.05); }
+    .proj-item.is-active { background: var(--panel-2); border-color: rgba(197, 247, 28, 0.55); }
+    .proj-item.is-hidden { opacity: 0.62; }
+    .proj-item__main { min-width: 0; flex: 1; }
+    .proj-item__title {
+      font-weight: 600; font-size: 13px; margin-bottom: 3px;
+      display: flex; align-items: center; gap: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .proj-item__meta {
+      font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+      display: flex; gap: 6px; align-items: center; min-width: 0;
+    }
+    .proj-item__meta-en {
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+    }
+    .proj-item__meta-count { flex-shrink: 0; }
+    .proj-item__ops { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+    .draft-pill {
+      font-family: var(--font-mono); font-size: 9px; padding: 1px 5px;
+      border-radius: 4px; background: rgba(255, 207, 92, 0.16); color: var(--warn);
+      border: 1px solid rgba(255, 207, 92, 0.35);
+    }
+    .award-pill {
+      font-family: var(--font-mono); font-size: 9px; padding: 1px 6px;
+      border-radius: 4px; background: rgba(229, 196, 109, 0.16); color: #e5c46d;
+      border: 1px solid rgba(229, 196, 109, 0.45); flex-shrink: 0;
+    }
+    .award-pill--silver {
+      background: rgba(212, 220, 232, 0.15); color: #d7e0ee;
+      border-color: rgba(212, 220, 232, 0.45);
+    }
+    .card--award {
+      border-color: rgba(229, 196, 109, 0.38);
+      background: linear-gradient(135deg, rgba(229, 196, 109, 0.06), var(--panel) 48%);
+    }
+    .award-row {
+      background: var(--panel-2);
+      border: 1px solid rgba(229, 196, 109, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .award-row__grid {
+      display: grid;
+      grid-template-columns: 84px 128px minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .award-row__grid-2 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .award-row input, .award-row select {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 9px; font-size: 12px; width: 100%;
+    }
+    .metric-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .metric-row--featured {
+      border-color: rgba(197, 247, 28, 0.35);
+      background: linear-gradient(135deg, rgba(197, 247, 28, 0.05), var(--panel-2) 55%);
+    }
+    .metric-row__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .metric-row__grid-2 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .metric-row input {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 9px; font-size: 12px; width: 100%;
+    }
+    .theme-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255, 255, 255, 0.35); flex-shrink: 0; }
+    .theme-dot--dark { background: #090a0d; }
+    .theme-dot--light { background: #f3f4ef; }
+
+    /* MAIN EDITOR */
+    .editor { overflow-y: auto; padding: 26px 32px 120px; }
+    .editor-inner { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .card-title { font-family: var(--font-display); font-size: 14.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .tag {
+      font-family: var(--font-mono); font-size: 10px;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(197, 247, 28, 0.14); color: var(--acid);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field label {
+      font-family: var(--font-mono); font-size: 10.5px;
+      letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--acid); }
+    .field textarea { resize: vertical; min-height: 76px; line-height: 1.55; }
+    .field-inline { display: flex; gap: 8px; align-items: center; }
+    .field-inline > * { flex: 1; }
+    .field-hint { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+
+    /* CREDITS ROWS */
+    .credits-list { display: flex; flex-direction: column; gap: 10px; }
+    .credit-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 0.82fr) minmax(0, 1.45fr) minmax(0, 1.65fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .credit-row input {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 9px; font-size: 12px; width: 100%;
+    }
+    .credit-row__ops { display: flex; align-items: center; gap: 5px; }
+    .press-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .press-row input {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 9px; font-size: 12px; width: 100%;
+    }
+    .embed-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--acid);
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(197, 247, 28, 0.12); border: 1px solid rgba(197, 247, 28, 0.35);
+      align-self: flex-start;
+    }
+    .check-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+      padding: 4px 7px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer;
+    }
+    .check-chip input { width: auto; accent-color: var(--acid); }
+
+    /* UPLOAD DROPZONE */
+    .upload-box {
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 13px;
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .upload-box.is-over { border-color: var(--acid); background: rgba(197, 247, 28, 0.07); }
+    .upload-thumb {
+      width: 118px; height: 72px; border-radius: 8px;
+      background: #06070a; border: 1px solid var(--border);
+      overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 10px; color: var(--muted); text-align: center; padding: 4px;
+    }
+    .upload-thumb img, .upload-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .upload-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .upload-url-input {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 9px; font-family: var(--font-mono); font-size: 11px; width: 100%;
+    }
+    .upload-url-input:focus { border-color: var(--acid); outline: none; }
+    .upload-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    /* BLOCK CARDS */
+    .blocks-list { display: flex; flex-direction: column; gap: 16px; }
+    .block-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .block-type-badge {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      color: var(--acid); display: inline-flex; align-items: center; gap: 8px;
+    }
+    .block-ops { display: flex; gap: 6px; }
+    .add-block-bar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+
+    /* CONTACT SHEET DROPZONE + CARDS */
+    .cs-dropbar {
+      border: 1.5px dashed rgba(197, 247, 28, 0.35);
+      background: rgba(197, 247, 28, 0.04);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+    .cs-dropbar.is-over { border-color: var(--acid); background: rgba(197, 247, 28, 0.12); }
+    .cs-dropbar__hint { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+    .cs-dropbar__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .cs-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .cs-mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cs-mini-card img {
+      width: 100%; aspect-ratio: 16 / 9;
+      object-fit: cover; border-radius: 6px; background: #14171f;
+    }
+    .cs-mini-card input {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 7px; font-size: 11px; width: 100%;
+    }
+    .cs-mini-ops { display: flex; gap: 4px; flex-wrap: wrap; justify-content: space-between; }
+
+    /* MEDIA LIBRARY MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(5, 6, 9, 0.8);
+      backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-sheet {
+      width: min(1040px, 95vw);
+      max-height: 86vh;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .modal-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .modal-filters select, .modal-filters input {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px;
+    }
+    .modal-body {
+      flex: 1; overflow-y: auto; padding: 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+      align-content: start;
+    }
+    .lib-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px;
+      display: flex; flex-direction: column; gap: 6px;
+      cursor: pointer; text-align: left;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .lib-card:hover { border-color: rgba(255, 255, 255, 0.4); transform: translateY(-2px); }
+    .lib-card.is-selected { border-color: var(--acid); background: rgba(197, 247, 28, 0.08); }
+    .lib-card img, .lib-card video {
+      width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+      border-radius: 6px; background: #050608;
+    }
+    .lib-card__name {
+      font-family: var(--font-mono); font-size: 10px; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .lib-card__sub { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); }
+    .modal-foot {
+      padding: 12px 20px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+
+    .toast {
+      position: fixed; right: 24px; bottom: 24px;
+      background: var(--acid); color: #0b0d09;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      padding: 12px 18px; border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: all 0.25s ease; z-index: 200;
+    }
+    .toast.is-show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .studio-shell { grid-template-columns: 1fr; grid-template-rows: auto 220px 1fr; }
+      .grid-2, .grid-3, .grid-4, .credit-row, .press-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-dot"></span>
+        <span class="brand-title">HUD CHEN 陈喆 // VISUAL CMS STUDIO</span>
+        <span class="brand-sub">可视化档案上传与灵活排版后台</span>
+      </div>
+      <div class="topbar-actions">
+        <label class="opt-toggle" id="webp-opt-wrap" title="上传 PNG/JPG 时自动保持原分辨率转为高清 WebP（体积缩小约 90%）">
+          <input type="checkbox" id="webp-opt-check" checked />
+          <span>WebP 自动优化</span>
+        </label>
+        <span class="status-pill" id="status-pill">已加载</span>
+        <button class="btn btn-primary" id="save-btn" type="button">保存并发布 (⌘S)</button>
+        <a class="btn" id="preview-link" href="/" target="_blank" rel="noopener">预览当前作品 ↗</a>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span id="proj-count">PROJECTS (0)</span>
+        <button class="btn btn-sm btn-primary" id="new-proj-btn" type="button">+ 新建档案</button>
+      </div>
+      <div class="project-list" id="project-list"></div>
+    </aside>
+
+    <main class="editor">
+      <div class="editor-inner" id="editor-inner"></div>
+    </main>
+  </div>
+
+  <!-- MEDIA LIBRARY MODAL -->
+  <div class="modal-backdrop" id="media-modal" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="card-title">本地媒体库 · MEDIA LIBRARY <span class="tag" id="lib-count">0</span></div>
+        <div class="modal-filters">
+          <select id="lib-folder-filter"></select>
+          <input id="lib-search" placeholder="搜索文件名..." />
+          <button class="btn btn-sm" id="lib-close-btn" type="button">关闭</button>
+        </div>
+      </div>
+      <div class="modal-body" id="lib-grid"></div>
+      <div class="modal-foot">
+        <span class="field-hint" id="lib-hint">点击选择素材</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="lib-select-all" type="button" style="display:none;">全选当前目录</button>
+          <button class="btn btn-sm btn-primary" id="lib-confirm-btn" type="button" style="display:none;">确认添加选中</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已保存并重新构建网站 ✓</div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      let projects = [];
+      let selectedIdx = 0;
+      let dirty = false;
+      let webpAvailable = false;
+
+      const listEl = document.getElementById('project-list');
+      const countEl = document.getElementById('proj-count');
+      const editorEl = document.getElementById('editor-inner');
+      const statusPill = document.getElementById('status-pill');
+      const saveBtn = document.getElementById('save-btn');
+      const previewLink = document.getElementById('preview-link');
+      const newProjBtn = document.getElementById('new-proj-btn');
+      const webpOptWrap = document.getElementById('webp-opt-wrap');
+      const webpOptCheck = document.getElementById('webp-opt-check');
+      const toastEl = document.getElementById('toast');
+
+      // Media Library Modal state
+      const mediaModal = document.getElementById('media-modal');
+      const libCount = document.getElementById('lib-count');
+      const libFolderFilter = document.getElementById('lib-folder-filter');
+      const libSearch = document.getElementById('lib-search');
+      const libGrid = document.getElementById('lib-grid');
+      const libHint = document.getElementById('lib-hint');
+      const libSelectAll = document.getElementById('lib-select-all');
+      const libConfirmBtn = document.getElementById('lib-confirm-btn');
+      const libCloseBtn = document.getElementById('lib-close-btn');
+
+      let libFiles = [];
+      let libMulti = false;
+      let libVideoOnly = false;
+      let libImageOnly = false;
+      let libSelected = new Set();
+      let libOnPick = null;
+
+      const ASPECT_PRESETS = [
+        { val: 'auto', label: '原图自适应 (Auto · 零裁切)' },
+        { val: '1.778', label: '16:9 高清宽屏 (1.78)' },
+        { val: '2.39', label: '2.39:1 变形宽银幕 (2.39)' },
+        { val: '2.2', label: '2.2:1 影院画幅 (2.2)' },
+        { val: '1.6', label: '16:10 静帧比例 (1.6)' },
+        { val: '1.5', label: '3:2 胶片比例 (1.5)' },
+        { val: '1.333', label: '4:3 复古比例 (1.33)' },
+        { val: '1', label: '1:1 方形 (1.0)' },
+        { val: '0.8', label: '4:5 竖版海报 (0.8)' },
+        { val: '0.667', label: '2:3 竖版画幅 (0.67)' }
+      ];
+
+      const CAT_DEFAULTS = {
+        film: { en: 'COMMERCIAL FILM', zh: '商业广告 / MV' },
+        stage: { en: 'CONCERT & LIVE SHOW', zh: '演唱会 / 现场视觉' },
+        exp: { en: 'MULTIMEDIA DIGITAL', zh: '多媒体数字项目' }
+      };
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2800);
+      }
+
+      function markDirty() {
+        dirty = true;
+        statusPill.textContent = '有未保存更改 · 请点保存发布';
+        statusPill.className = 'status-pill is-dirty';
+      }
+
+      function getCurrentProjectId() {
+        return (projects[selectedIdx] && projects[selectedIdx].id) || '';
+      }
+
+      async function uploadFile(file) {
+        const headers = {
+          'X-Filename': encodeURIComponent(file.name),
+          'X-Project-Id': getCurrentProjectId(),
+          'X-Optimize': (webpAvailable && webpOptCheck.checked) ? '1' : '0'
+        };
+        const res = await fetch('/api/upload', { method: 'POST', headers, body: file });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '上传失败');
+        return data;
+      }
+
+      async function uploadZip(file) {
+        const headers = {
+          'X-Project-Id': getCurrentProjectId(),
+          'X-Optimize': (webpAvailable && webpOptCheck.checked) ? '1' : '0'
+        };
+        const res = await fetch('/api/upload-zip', { method: 'POST', headers, body: file });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'ZIP 上传失败');
+        return data.files || [];
+      }
+
+      function cleanPressUrl(raw) {
+        try {
+          const u = new URL(raw.trim());
+          ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach((k) => u.searchParams.delete(k));
+          return u.toString();
+        } catch (_) {
+          return raw.trim();
+        }
+      }
+
+      function isEmbedInput(u) {
+        return /<iframe|player\.bilibili\.com|bilibili\.com\/video|vimeo\.com|youtube\.com|youtu\.be|v\.qq\.com\/txp\/iframe|player\.youku\.com/i.test(u || '');
+      }
+
+      function detectImageAspect(url, cb) {
+        if (!url || /\.(mp4|webm|mov|m4v)$/i.test(url)) return;
+        const img = new Image();
+        img.onload = () => {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            cb(Number((img.naturalWidth / img.naturalHeight).toFixed(3)));
+          }
+        };
+        img.src = /^(https?:|data:|\/)/i.test(url) ? url : '/' + url;
+      }
+
+      /* ---------- MEDIA LIBRARY PICKER MODAL ---------- */
+      async function openMediaLibrary({ multi = false, accept = 'image', onPick }) {
+        libMulti = multi;
+        libImageOnly = accept === 'image';
+        libVideoOnly = accept === 'video';
+        libSelected = new Set();
+        libOnPick = onPick;
+
+        const res = await fetch('/api/media');
+        const data = await res.json();
+        libFiles = data.ok ? data.files : [];
+
+        const folders = Array.from(new Set(libFiles.map((f) => f.folder || '(根目录)'))).sort();
+        const curSlug = getCurrentProjectId();
+        libFolderFilter.innerHTML = `<option value="__all__">全部目录 (${libFiles.length})</option>` +
+          folders.map((f) => `<option value="${esc(f)}" ${f === curSlug ? 'selected' : ''}>${esc(f)}</option>`).join('');
+        libSearch.value = '';
+        libSelectAll.style.display = multi ? 'inline-flex' : 'none';
+        libConfirmBtn.style.display = multi ? 'inline-flex' : 'none';
+        libHint.textContent = multi ? '点击多选素材，选完点右侧「确认添加选中」' : '点击任意素材立即绑定';
+
+        renderMediaLibrary();
+        mediaModal.classList.add('is-open');
+        mediaModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function getFilteredLibFiles() {
+        const folderVal = libFolderFilter.value;
+        const q = libSearch.value.trim().toLowerCase();
+        return libFiles.filter((f) => {
+          if (libImageOnly && f.isVideo) return false;
+          if (libVideoOnly && !f.isVideo) return false;
+          const fn = f.folder || '(根目录)';
+          if (folderVal !== '__all__' && fn !== folderVal) return false;
+          if (q && !f.name.toLowerCase().includes(q) && !f.url.toLowerCase().includes(q)) return false;
+          return true;
+        });
+      }
+
+      function renderMediaLibrary() {
+        const items = getFilteredLibFiles();
+        libCount.textContent = `${items.length} 个文件`;
+        libGrid.innerHTML = '';
+        if (!items.length) {
+          libGrid.innerHTML = '<div class="field-hint">当前筛选下没有匹配的媒体文件</div>';
+          return;
+        }
+        items.forEach((f) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'lib-card' + (libSelected.has(f.url) ? ' is-selected' : '');
+          if (f.isVideo) {
+            const v = document.createElement('video');
+            v.src = '/' + f.url; v.muted = true; v.preload = 'metadata';
+            card.appendChild(v);
+          } else {
+            const img = document.createElement('img');
+            img.src = '/' + f.url; img.loading = 'lazy';
+            card.appendChild(img);
+          }
+          const name = document.createElement('div');
+          name.className = 'lib-card__name';
+          name.textContent = f.name;
+          name.title = f.url;
+          const sub = document.createElement('div');
+          sub.className = 'lib-card__sub';
+          sub.textContent = `${f.folder || 'root'} · ${f.sizeKB} KB`;
+          card.append(name, sub);
+
+          card.onclick = () => {
+            if (libMulti) {
+              if (libSelected.has(f.url)) libSelected.delete(f.url);
+              else libSelected.add(f.url);
+              card.classList.toggle('is-selected', libSelected.has(f.url));
+              libConfirmBtn.textContent = `确认添加选中 (${libSelected.size})`;
+            } else {
+              if (libOnPick) libOnPick(f.url);
+              closeMediaLibrary();
+            }
+          };
+          libGrid.appendChild(card);
+        });
+      }
+
+      function closeMediaLibrary() {
+        mediaModal.classList.remove('is-open');
+        mediaModal.setAttribute('aria-hidden', 'true');
+      }
+
+      libFolderFilter.onchange = renderMediaLibrary;
+      libSearch.oninput = renderMediaLibrary;
+      libCloseBtn.onclick = closeMediaLibrary;
+      mediaModal.onclick = (e) => { if (e.target === mediaModal) closeMediaLibrary(); };
+      libSelectAll.onclick = () => {
+        getFilteredLibFiles().forEach((f) => libSelected.add(f.url));
+        libConfirmBtn.textContent = `确认添加选中 (${libSelected.size})`;
+        renderMediaLibrary();
+      };
+      libConfirmBtn.onclick = () => {
+        if (libOnPick && libSelected.size) libOnPick(Array.from(libSelected));
+        closeMediaLibrary();
+      };
+
+      /* ---------- REUSABLE ASPECT SELECTOR ---------- */
+      function createAspectControl(currentVal, onChange, labelText = '画幅比例') {
+        const wrap = document.createElement('div');
+        wrap.className = 'field';
+        const norm = currentVal === 'auto' || currentVal === 0 ? 'auto' : String(currentVal || '1.778');
+        const matched = ASPECT_PRESETS.some((p) => Math.abs(parseFloat(p.val) - parseFloat(norm)) < 0.015 || p.val === norm);
+
+        wrap.innerHTML = `<label>${esc(labelText)}</label>`;
+        const row = document.createElement('div');
+        row.className = 'field-inline';
+
+        const sel = document.createElement('select');
+        ASPECT_PRESETS.forEach((p) => {
+          const opt = document.createElement('option');
+          opt.value = p.val;
+          opt.textContent = p.label;
+          if (p.val === norm || (p.val !== 'auto' && norm !== 'auto' && Math.abs(parseFloat(p.val) - parseFloat(norm)) < 0.015)) {
+            opt.selected = true;
+          }
+          sel.appendChild(opt);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = '自定义数值...';
+        if (!matched) customOpt.selected = true;
+        sel.appendChild(customOpt);
+
+        const num = document.createElement('input');
+        num.type = 'number';
+        num.step = '0.01';
+        num.placeholder = '如 1.78';
+        num.style.maxWidth = '96px';
+        num.style.display = matched ? 'none' : 'block';
+        num.value = norm === 'auto' ? '' : norm;
+
+        sel.onchange = () => {
+          if (sel.value === '__custom__') {
+            num.style.display = 'block';
+            num.focus();
+          } else {
+            num.style.display = 'none';
+            onChange(sel.value === 'auto' ? 'auto' : parseFloat(sel.value));
+            markDirty();
+          }
+        };
+        num.oninput = () => {
+          const v = parseFloat(num.value);
+          if (v > 0.2 && v < 6) {
+            onChange(v);
+            markDirty();
+          }
+        };
+
+        row.append(sel, num);
+        wrap.appendChild(row);
+        return wrap;
+      }
+
+      /* ---------- REUSABLE UPLOAD + URL + MEDIA LIBRARY CONTROL ---------- */
+      function createUploadControl({ currentUrl, accept = 'image/*,video/mp4,video/webm', libType = 'all', onUploaded, label = '上传或拖入文件', urlPlaceholder = '本地路径 media/... 或外部链接 https://...' }) {
+        const box = document.createElement('div');
+        box.className = 'upload-box';
+
+        const thumb = document.createElement('div');
+        thumb.className = 'upload-thumb';
+
+        function renderThumb(u) {
+          thumb.innerHTML = '';
+          if (!u) { thumb.textContent = '未绑定素材'; return; }
+          if (isEmbedInput(u)) {
+            thumb.textContent = '外链嵌入 EMBED';
+            return;
+          }
+          const resolved = /^(https?:|data:|\/)/i.test(u) ? u : '/' + u;
+          if (/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(u)) {
+            const v = document.createElement('video');
+            v.src = resolved; v.muted = true; v.playsInline = true;
+            thumb.appendChild(v);
+          } else {
+            const img = document.createElement('img');
+            img.src = resolved;
+            thumb.appendChild(img);
+          }
+        }
+        renderThumb(currentUrl);
+
+        const meta = document.createElement('div');
+        meta.className = 'upload-meta';
+
+        const urlInput = document.createElement('input');
+        urlInput.className = 'upload-url-input';
+        urlInput.value = currentUrl || '';
+        urlInput.placeholder = urlPlaceholder;
+        urlInput.oninput = (e) => {
+          const val = e.target.value.trim();
+          onUploaded(val);
+          renderThumb(val);
+          clearBtn.style.display = val ? 'inline-flex' : 'none';
+          markDirty();
+        };
+
+        const btns = document.createElement('div');
+        btns.className = 'upload-btns';
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = accept;
+        fileInput.style.display = 'none';
+
+        const pickBtn = document.createElement('button');
+        pickBtn.type = 'button';
+        pickBtn.className = 'btn btn-sm';
+        pickBtn.textContent = `↑ ${label}`;
+        pickBtn.onclick = () => fileInput.click();
+
+        const libBtn = document.createElement('button');
+        libBtn.type = 'button';
+        libBtn.className = 'btn btn-sm';
+        libBtn.textContent = '从媒体库选择';
+        libBtn.onclick = () => {
+          openMediaLibrary({
+            multi: false,
+            accept: libType,
+            onPick: (u) => {
+              onUploaded(u);
+              urlInput.value = u;
+              renderThumb(u);
+              clearBtn.style.display = 'inline-flex';
+              markDirty();
+              showToast(`已绑定 ${u}`);
+            }
+          });
+        };
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'btn btn-sm';
+        clearBtn.textContent = '清除';
+        clearBtn.style.display = currentUrl ? 'inline-flex' : 'none';
+        clearBtn.onclick = () => {
+          onUploaded('');
+          urlInput.value = '';
+          renderThumb('');
+          clearBtn.style.display = 'none';
+          markDirty();
+        };
+
+        async function handleFile(file) {
+          if (!file) return;
+          pickBtn.textContent = '上传中...';
+          try {
+            const res = await uploadFile(file);
+            onUploaded(res.url);
+            urlInput.value = res.url;
+            renderThumb(res.url);
+            clearBtn.style.display = 'inline-flex';
+            markDirty();
+            const optNote = res.optimized ? `（WebP 优化 ${res.origKB}KB → ${res.sizeKB}KB）` : `（${res.sizeKB}KB）`;
+            showToast(`已上传至 ${res.url} ${optNote}`);
+          } catch (err) {
+            alert('上传失败: ' + err.message);
+          } finally {
+            pickBtn.textContent = `↑ ${label}`;
+          }
+        }
+
+        fileInput.onchange = () => handleFile(fileInput.files[0]);
+        box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('is-over'); });
+        box.addEventListener('dragleave', () => box.classList.remove('is-over'));
+        box.addEventListener('drop', (e) => {
+          e.preventDefault();
+          box.classList.remove('is-over');
+          handleFile(e.dataTransfer.files[0]);
+        });
+
+        btns.append(pickBtn, libBtn, clearBtn, fileInput);
+        meta.append(urlInput, btns);
+        box.append(thumb, meta);
+        return box;
+      }
+
+      /* ---------- SIDEBAR ---------- */
+      function renderSidebar() {
+        countEl.textContent = `PROJECTS (${projects.length})`;
+        listEl.innerHTML = '';
+        projects.forEach((p, idx) => {
+          const item = document.createElement('div');
+          item.className = 'proj-item' + (idx === selectedIdx ? ' is-active' : '') + (p.hidden ? ' is-hidden' : '');
+          const themeClass = p.canvasTheme === 'light' ? 'theme-dot--light' : 'theme-dot--dark';
+
+          const main = document.createElement('div');
+          main.className = 'proj-item__main';
+          const validAws = Array.isArray(p.awards) ? p.awards.filter((a) => a && (a.festival?.zh || a.festival?.en || a.honor?.zh || a.honor?.en)) : [];
+          const isSilverAw = validAws.length && (validAws[0].metal === 'silver' || /silver|银奖|银/i.test(`${validAws[0].tier?.zh || ''} ${validAws[0].tier?.en || ''} ${validAws[0].honor?.zh || ''}`));
+          main.innerHTML = `
+            <div class="proj-item__title">
+              <span>${esc(p.zh || p.en)}</span>
+              ${validAws.length ? `<span class="award-pill ${isSilverAw ? 'award-pill--silver' : ''}">${isSilverAw ? '★ 银奖' : '★ 获奖'}</span>` : ''}
+              ${p.hidden ? '<span class="draft-pill">草稿</span>' : ''}
+            </div>
+            <div class="proj-item__meta">
+              <span class="theme-dot ${themeClass}"></span>
+              ${p.year ? `<span style="flex-shrink:0;">${esc(p.year)} ·</span>` : ''}
+              <span class="proj-item__meta-en">${esc(p.en || p.id)}</span>
+              <span class="proj-item__meta-count">· ${(p.blocks || []).length} 块</span>
+            </div>
+          `;
+
+          const ops = document.createElement('div');
+          ops.className = 'proj-item__ops';
+
+          const up = document.createElement('button');
+          up.type = 'button'; up.className = 'btn btn-xs'; up.textContent = '↑';
+          up.disabled = idx === 0;
+          up.onclick = (e) => {
+            e.stopPropagation();
+            [projects[idx - 1], projects[idx]] = [projects[idx], projects[idx - 1]];
+            if (selectedIdx === idx) selectedIdx = idx - 1;
+            else if (selectedIdx === idx - 1) selectedIdx = idx;
+            markDirty(); renderSidebar();
+          };
+
+          const dn = document.createElement('button');
+          dn.type = 'button'; dn.className = 'btn btn-xs'; dn.textContent = '↓';
+          dn.disabled = idx === projects.length - 1;
+          dn.onclick = (e) => {
+            e.stopPropagation();
+            [projects[idx + 1], projects[idx]] = [projects[idx], projects[idx + 1]];
+            if (selectedIdx === idx) selectedIdx = idx + 1;
+            else if (selectedIdx === idx + 1) selectedIdx = idx;
+            markDirty(); renderSidebar();
+          };
+
+          ops.append(up, dn);
+          item.append(main, ops);
+          item.onclick = () => {
+            selectedIdx = idx;
+            renderSidebar();
+            renderEditor();
+          };
+          listEl.appendChild(item);
+        });
+      }
+
+      function blockLabel(type) {
+        return {
+          'image-full': '全出血通栏大图 · FULL-BLEED IMAGE',
+          'compare': '交互式 DEMO 对比 · WIPE / SYNC SPLIT',
+          'contact-sheet': '胶片静帧矩阵 · CONTACT SHEET',
+          'video': '影院视频 / 外链嵌入 · CINEMA VIDEO',
+          'statement': '导演宣言大字 · STATEMENT',
+          'chapter': '章节标题与正文 · CHAPTER & BODY',
+          'image-pair': '对称并排图 (2–3栏) · SYMMETRIC ROW',
+          'image-asymmetric': '错落杂志分栏 · 70/30 OR 35/65',
+          'sticky-split': '粘性图文分栏 · STICKY SPLIT',
+          'soundtrack': '原声专辑与曲目 · SOUNDTRACK / OST',
+          'workflow': '制作流程与管线 · PRODUCTION WORKFLOW'
+        }[type] || type;
+      }
+
+      /* ---------- BLOCK EDITOR ---------- */
+      function renderBlockEditor(block, bIdx, proj) {
+        const wrap = document.createElement('div');
+        wrap.className = 'block-item';
+
+        const head = document.createElement('div');
+        head.className = 'block-head';
+        head.innerHTML = `<span class="block-type-badge">#${String(bIdx + 1).padStart(2, '0')} · ${esc(blockLabel(block.type))}</span>`;
+
+        const ops = document.createElement('div');
+        ops.className = 'block-ops';
+        const btnUp = document.createElement('button');
+        btnUp.type = 'button'; btnUp.className = 'btn btn-sm'; btnUp.textContent = '↑';
+        btnUp.disabled = bIdx === 0;
+        btnUp.onclick = () => {
+          [proj.blocks[bIdx - 1], proj.blocks[bIdx]] = [proj.blocks[bIdx], proj.blocks[bIdx - 1]];
+          markDirty(); renderEditor();
+        };
+        const btnDown = document.createElement('button');
+        btnDown.type = 'button'; btnDown.className = 'btn btn-sm'; btnDown.textContent = '↓';
+        btnDown.disabled = bIdx === proj.blocks.length - 1;
+        btnDown.onclick = () => {
+          [proj.blocks[bIdx + 1], proj.blocks[bIdx]] = [proj.blocks[bIdx], proj.blocks[bIdx + 1]];
+          markDirty(); renderEditor();
+        };
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button'; btnDel.className = 'btn btn-sm btn-danger'; btnDel.textContent = '删除';
+        btnDel.onclick = () => {
+          proj.blocks.splice(bIdx, 1);
+          markDirty(); renderSidebar(); renderEditor();
+        };
+        ops.append(btnUp, btnDown, btnDel);
+        head.appendChild(ops);
+        wrap.appendChild(head);
+
+        if (block.type === 'image-full') {
+          wrap.appendChild(createUploadControl({
+            currentUrl: block.url || '',
+            accept: 'image/*,video/mp4,video/webm',
+            libType: 'all',
+            label: '上传通栏图 / 静默循环动图 (MP4)',
+            onUploaded: (u) => { block.url = u; }
+          }));
+          const row = document.createElement('div');
+          row.className = 'grid-3';
+          row.innerHTML = `
+            <div class="field"><label>中文图注（可留空）</label><input data-k="capZh" value="${esc(block.caption?.zh || '')}" /></div>
+            <div class="field"><label>English Caption</label><input data-k="capEn" value="${esc(block.caption?.en || '')}" /></div>
+          `;
+          row.querySelector('[data-k="capZh"]').oninput = (e) => { block.caption = block.caption || {}; block.caption.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="capEn"]').oninput = (e) => { block.caption = block.caption || {}; block.caption.en = e.target.value; markDirty(); };
+          row.appendChild(createAspectControl(block.aspect ?? 1.778, (v) => { block.aspect = v; }, '画幅比例'));
+          wrap.appendChild(row);
+        } else if (block.type === 'compare') {
+          block.left = block.left || { label: { zh: '母带 / 前期', en: 'MASTER / BEFORE' } };
+          block.right = block.right || { label: { zh: '成片 / 现场', en: 'FINAL / LIVE' } };
+          const metaRow = document.createElement('div');
+          metaRow.className = 'grid-4';
+          metaRow.innerHTML = `
+            <div class="field"><label>章节编号</label><input data-k="index" value="${esc(block.index || '')}" /></div>
+            <div class="field"><label>中文标题</label><input data-k="hZh" value="${esc(block.heading?.zh || '')}" /></div>
+            <div class="field"><label>英文标题</label><input data-k="hEn" value="${esc(block.heading?.en || '')}" /></div>
+            <div class="field"><label>默认展示模式</label>
+              <select data-k="mode">
+                <option value="wipe" ${block.defaultMode !== 'split' ? 'selected' : ''}>拖动滑杆 (WIPE)</option>
+                <option value="split" ${block.defaultMode === 'split' ? 'selected' : ''}>同步分屏 (SPLIT)</option>
+              </select>
+            </div>
+          `;
+          metaRow.querySelector('[data-k="index"]').oninput = (e) => { block.index = e.target.value; markDirty(); };
+          metaRow.querySelector('[data-k="hZh"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.zh = e.target.value; markDirty(); };
+          metaRow.querySelector('[data-k="hEn"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.en = e.target.value; markDirty(); };
+          metaRow.querySelector('[data-k="mode"]').onchange = (e) => { block.defaultMode = e.target.value; markDirty(); };
+          wrap.appendChild(metaRow);
+
+          const dual = document.createElement('div');
+          dual.className = 'grid-2';
+          [
+            { side: block.left, title: '左侧素材（图片或 MP4）' },
+            { side: block.right, title: '右侧素材（图片或 MP4）' }
+          ].forEach(({ side, title }) => {
+            const col = document.createElement('div');
+            col.className = 'field';
+            col.innerHTML = `<label>${title}</label>`;
+            const lblRow = document.createElement('div');
+            lblRow.className = 'grid-2';
+            lblRow.innerHTML = `
+              <input data-k="zh" placeholder="中文角标" value="${esc(side.label?.zh || '')}" />
+              <input data-k="en" placeholder="EN Label" value="${esc(side.label?.en || '')}" />
+            `;
+            lblRow.querySelector('[data-k="zh"]').oninput = (e) => { side.label = side.label || {}; side.label.zh = e.target.value; markDirty(); };
+            lblRow.querySelector('[data-k="en"]').oninput = (e) => { side.label = side.label || {}; side.label.en = e.target.value; markDirty(); };
+            col.append(lblRow, createUploadControl({
+              currentUrl: side.url || '',
+              libType: 'all',
+              label: '上传图片/视频',
+              onUploaded: (u) => { side.url = u; }
+            }));
+            dual.appendChild(col);
+          });
+          wrap.appendChild(dual);
+
+          const foot = document.createElement('div');
+          foot.className = 'grid-3';
+          foot.innerHTML = `
+            <div class="field"><label>中文底部说明</label><input data-k="cZh" value="${esc(block.caption?.zh || '')}" /></div>
+            <div class="field"><label>English Caption</label><input data-k="cEn" value="${esc(block.caption?.en || '')}" /></div>
+          `;
+          foot.querySelector('[data-k="cZh"]').oninput = (e) => { block.caption = block.caption || {}; block.caption.zh = e.target.value; markDirty(); };
+          foot.querySelector('[data-k="cEn"]').oninput = (e) => { block.caption = block.caption || {}; block.caption.en = e.target.value; markDirty(); };
+          foot.appendChild(createAspectControl(block.aspect ?? 1.778, (v) => { block.aspect = v === 'auto' ? 1.778 : v; }, '舞台画幅'));
+          wrap.appendChild(foot);
+        } else if (block.type === 'contact-sheet') {
+          block.frames = block.frames || [];
+          const topRow = document.createElement('div');
+          topRow.className = 'grid-3';
+          topRow.innerHTML = `
+            <div class="field"><label>章节索引</label><input data-k="idx" value="${esc(block.index || '')}" /></div>
+            <div class="field"><label>中文标题</label><input data-k="hZh" value="${esc(block.heading?.zh || '')}" /></div>
+            <div class="field"><label>英文标题</label><input data-k="hEn" value="${esc(block.heading?.en || '')}" /></div>
+          `;
+          topRow.querySelector('[data-k="idx"]').oninput = (e) => { block.index = e.target.value; markDirty(); };
+          topRow.querySelector('[data-k="hZh"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.zh = e.target.value; markDirty(); };
+          topRow.querySelector('[data-k="hEn"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.en = e.target.value; markDirty(); };
+          wrap.appendChild(topRow);
+
+          const optRow = document.createElement('div');
+          optRow.className = 'grid-3';
+          optRow.innerHTML = `
+            <div class="field"><label>矩阵列数</label>
+              <select data-k="cols">
+                ${[2, 3, 4, 5].map((n) => `<option value="${n}" ${(block.columns || 4) === n ? 'selected' : ''}>${n} 栏矩阵</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>默认展示帧数（0 = 全部展开）</label>
+              <input data-k="collapse" type="number" min="0" step="4" value="${Number(block.collapseAfter) || 0}" />
+            </div>
+          `;
+          optRow.querySelector('[data-k="cols"]').onchange = (e) => { block.columns = parseInt(e.target.value, 10); markDirty(); };
+          optRow.querySelector('[data-k="collapse"]').oninput = (e) => { block.collapseAfter = Math.max(0, parseInt(e.target.value, 10) || 0); markDirty(); };
+          optRow.appendChild(createAspectControl(block.aspect ?? 1.778, (v) => { block.aspect = v === 'auto' ? 1.778 : v; }, '单帧画幅'));
+          wrap.appendChild(optRow);
+
+          const dropBar = document.createElement('div');
+          dropBar.className = 'cs-dropbar';
+          dropBar.innerHTML = `<span class="cs-dropbar__hint">共 ${block.frames.length} 帧 · 支持拖入多张图片或 .zip 压缩包批量导入</span>`;
+
+          const dropBtns = document.createElement('div');
+          dropBtns.className = 'cs-dropbar__btns';
+
+          const batchBtn = document.createElement('button');
+          batchBtn.type = 'button'; batchBtn.className = 'btn btn-sm btn-primary';
+          batchBtn.textContent = '+ 批量上传图片 / ZIP';
+
+          const libBatchBtn = document.createElement('button');
+          libBatchBtn.type = 'button'; libBatchBtn.className = 'btn btn-sm';
+          libBatchBtn.textContent = '+ 从媒体库多选';
+
+          const clearAllBtn = document.createElement('button');
+          clearAllBtn.type = 'button'; clearAllBtn.className = 'btn btn-sm btn-danger';
+          clearAllBtn.textContent = '清空全部帧';
+          clearAllBtn.style.display = block.frames.length ? 'inline-flex' : 'none';
+          clearAllBtn.onclick = () => {
+            if (!confirm(`确定清空全部 ${block.frames.length} 张静帧？`)) return;
+            block.frames = [];
+            markDirty(); renderEditor();
+          };
+
+          const multiInput = document.createElement('input');
+          multiInput.type = 'file'; multiInput.accept = 'image/*,.zip,application/zip'; multiInput.multiple = true; multiInput.style.display = 'none';
+          batchBtn.onclick = () => multiInput.click();
+
+          async function uploadMany(filesList) {
+            const allFiles = Array.from(filesList || []);
+            const zipFiles = allFiles.filter((f) => /\.zip$/i.test(f.name));
+            const imgFiles = allFiles.filter((f) => f.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|avif)$/i.test(f.name));
+            if (!zipFiles.length && !imgFiles.length) return;
+            batchBtn.disabled = true;
+            let added = 0;
+            try {
+              for (let z = 0; z < zipFiles.length; z++) {
+                batchBtn.textContent = `解压导入 ZIP (${z + 1}/${zipFiles.length})...`;
+                const extracted = await uploadZip(zipFiles[z]);
+                extracted.forEach((item) => {
+                  block.frames.push({ url: item.url, tc: '', label: { zh: '', en: '' } });
+                  added++;
+                });
+              }
+              for (let i = 0; i < imgFiles.length; i++) {
+                batchBtn.textContent = `上传中 ${i + 1}/${imgFiles.length}...`;
+                const res = await uploadFile(imgFiles[i]);
+                block.frames.push({ url: res.url, tc: '', label: { zh: '', en: '' } });
+                added++;
+              }
+              markDirty();
+              showToast(`已批量导入 ${added} 张静帧 ✓`);
+              renderEditor();
+            } catch (err) {
+              alert('批量导入失败: ' + err.message);
+            } finally {
+              batchBtn.disabled = false;
+              batchBtn.textContent = '+ 批量上传图片 / ZIP';
+            }
+          }
+
+          multiInput.onchange = () => uploadMany(multiInput.files);
+          dropBar.addEventListener('dragover', (e) => { e.preventDefault(); dropBar.classList.add('is-over'); });
+          dropBar.addEventListener('dragleave', () => dropBar.classList.remove('is-over'));
+          dropBar.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropBar.classList.remove('is-over');
+            uploadMany(e.dataTransfer.files);
+          });
+
+          libBatchBtn.onclick = () => {
+            openMediaLibrary({
+              multi: true,
+              accept: 'image',
+              onPick: (urls) => {
+                urls.forEach((url) => {
+                  block.frames.push({ url, tc: '', label: { zh: '', en: '' } });
+                });
+                markDirty();
+                showToast(`已从媒体库添加 ${urls.length} 张单帧`);
+                renderEditor();
+              }
+            });
+          };
+
+          dropBtns.append(batchBtn, libBatchBtn, clearAllBtn, multiInput);
+          dropBar.appendChild(dropBtns);
+          wrap.appendChild(dropBar);
+
+          const csGrid = document.createElement('div');
+          csGrid.className = 'cs-mini-grid';
+          block.frames.forEach((fr, fIdx) => {
+            const c = document.createElement('div');
+            c.className = 'cs-mini-card';
+            if (fr.url) {
+              const img = document.createElement('img');
+              img.src = /^(https?:|data:|\/)/i.test(fr.url) ? fr.url : '/' + fr.url;
+              img.loading = 'lazy';
+              c.appendChild(img);
+            }
+            const lblZh = document.createElement('input');
+            lblZh.value = fr.label?.zh || '';
+            lblZh.placeholder = `中文标签 (如 静帧 ${String(fIdx + 1).padStart(2, '0')})`;
+            lblZh.oninput = (e) => { fr.label = fr.label || {}; fr.label.zh = e.target.value; markDirty(); };
+
+            const lblEn = document.createElement('input');
+            lblEn.value = fr.label?.en || '';
+            lblEn.placeholder = `EN Label (STILL ${String(fIdx + 1).padStart(2, '0')})`;
+            lblEn.oninput = (e) => { fr.label = fr.label || {}; fr.label.en = e.target.value; markDirty(); };
+
+            const tc = document.createElement('input');
+            tc.value = fr.tc || '';
+            tc.placeholder = '时间码/场号（可留空）';
+            tc.oninput = (e) => { fr.tc = e.target.value; markDirty(); };
+
+            const miniOps = document.createElement('div');
+            miniOps.className = 'cs-mini-ops';
+
+            const bL = document.createElement('button');
+            bL.type = 'button'; bL.className = 'btn btn-xs'; bL.textContent = '←';
+            bL.disabled = fIdx === 0;
+            bL.onclick = () => { [block.frames[fIdx - 1], block.frames[fIdx]] = [block.frames[fIdx], block.frames[fIdx - 1]]; markDirty(); renderEditor(); };
+
+            const bR = document.createElement('button');
+            bR.type = 'button'; bR.className = 'btn btn-xs'; bR.textContent = '→';
+            bR.disabled = fIdx === block.frames.length - 1;
+            bR.onclick = () => { [block.frames[fIdx + 1], block.frames[fIdx]] = [block.frames[fIdx], block.frames[fIdx + 1]]; markDirty(); renderEditor(); };
+
+            const bCov = document.createElement('button');
+            bCov.type = 'button'; bCov.className = 'btn btn-xs'; bCov.textContent = '设为封面';
+            bCov.disabled = !fr.url;
+            bCov.onclick = () => {
+              proj.coverUrl = fr.url;
+              detectImageAspect(fr.url, (asp) => { proj.aspect = asp; });
+              markDirty();
+              showToast('已更新为作品封面图 ✓');
+              renderEditor();
+            };
+
+            const rm = document.createElement('button');
+            rm.type = 'button'; rm.className = 'btn btn-xs btn-danger'; rm.textContent = '删';
+            rm.onclick = () => { block.frames.splice(fIdx, 1); markDirty(); renderEditor(); };
+
+            miniOps.append(bL, bR, bCov, rm);
+            c.append(lblZh, lblEn, tc, miniOps);
+            csGrid.appendChild(c);
+          });
+          wrap.appendChild(csGrid);
+        } else if (block.type === 'video') {
+          const embedBadge = document.createElement('div');
+          embedBadge.className = 'embed-pill';
+          function syncEmbedBadge(u) {
+            if (isEmbedInput(u)) {
+              embedBadge.style.display = 'inline-flex';
+              embedBadge.textContent = '✓ 已识别外部嵌入式视频播放器（Bilibili / Vimeo / YouTube / iframe 代码）';
+            } else {
+              embedBadge.style.display = 'none';
+            }
+          }
+          syncEmbedBadge(block.url || '');
+          wrap.appendChild(createUploadControl({
+            currentUrl: block.url || '',
+            accept: 'video/mp4,video/webm,video/quicktime',
+            libType: 'video',
+            label: '上传视频 (MP4/WebM)',
+            urlPlaceholder: '支持本地路径、Vimeo/YouTube/B站链接，或直接粘贴 <iframe ...> 嵌入代码',
+            onUploaded: (u) => { block.url = u; syncEmbedBadge(u); }
+          }));
+          wrap.appendChild(embedBadge);
+          wrap.appendChild(createUploadControl({
+            currentUrl: block.posterUrl || '',
+            accept: 'image/*',
+            libType: 'image',
+            label: '上传视频封面帧 (Poster)',
+            onUploaded: (u) => { block.posterUrl = u; }
+          }));
+          const row = document.createElement('div');
+          row.className = 'grid-3';
+          row.innerHTML = `
+            <div class="field"><label>中文视频图注</label><input data-k="cZh" value="${esc(block.caption?.zh || '')}" /></div>
+            <div class="field"><label>英文视频图注</label><input data-k="cEn" value="${esc(block.caption?.en || '')}" /></div>
+          `;
+          row.querySelector('[data-k="cZh"]').oninput = (e) => { block.caption = block.caption || {}; block.caption.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="cEn"]').oninput = (e) => { block.caption = block.caption || {}; block.caption.en = e.target.value; markDirty(); };
+          row.appendChild(createAspectControl(block.aspect ?? 1.778, (v) => { block.aspect = v === 'auto' ? 1.778 : v; }, '视频画幅'));
+          wrap.appendChild(row);
+        } else if (block.type === 'statement') {
+          const row = document.createElement('div');
+          row.className = 'grid-2';
+          row.innerHTML = `
+            <div class="field"><label>中文宣言大字（支持换行）</label><textarea data-k="zh">${esc(block.text?.zh || '')}</textarea></div>
+            <div class="field"><label>English Statement</label><textarea data-k="en">${esc(block.text?.en || '')}</textarea></div>
+          `;
+          row.querySelector('[data-k="zh"]').oninput = (e) => { block.text = block.text || {}; block.text.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="en"]').oninput = (e) => { block.text = block.text || {}; block.text.en = e.target.value; markDirty(); };
+          wrap.appendChild(row);
+        } else if (block.type === 'chapter') {
+          block.columns = block.columns || [{ zh: '', en: '' }];
+          const r1 = document.createElement('div');
+          r1.className = 'grid-3';
+          r1.innerHTML = `
+            <div class="field"><label>章节索引（可留空）</label><input data-k="idx" value="${esc(block.index || '')}" /></div>
+            <div class="field"><label>中文章节标题</label><input data-k="hZh" value="${esc(block.heading?.zh || '')}" /></div>
+            <div class="field"><label>英文章节标题</label><input data-k="hEn" value="${esc(block.heading?.en || '')}" /></div>
+          `;
+          r1.querySelector('[data-k="idx"]').oninput = (e) => { block.index = e.target.value; markDirty(); };
+          r1.querySelector('[data-k="hZh"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.zh = e.target.value; markDirty(); };
+          r1.querySelector('[data-k="hEn"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.en = e.target.value; markDirty(); };
+          wrap.appendChild(r1);
+
+          block.columns.forEach((col, cIdx) => {
+            const cr = document.createElement('div');
+            cr.className = 'grid-2';
+            cr.innerHTML = `
+              <div class="field"><label>第 ${cIdx + 1} 栏中文正文</label><textarea data-k="zh">${esc(col.zh || '')}</textarea></div>
+              <div class="field"><label><span>Column ${cIdx + 1} (EN)</span><button type="button" class="btn btn-xs btn-danger" data-del="1">删栏</button></label><textarea data-k="en">${esc(col.en || '')}</textarea></div>
+            `;
+            cr.querySelector('[data-k="zh"]').oninput = (e) => { col.zh = e.target.value; markDirty(); };
+            cr.querySelector('[data-k="en"]').oninput = (e) => { col.en = e.target.value; markDirty(); };
+            cr.querySelector('[data-del="1"]').onclick = () => { block.columns.splice(cIdx, 1); markDirty(); renderEditor(); };
+            wrap.appendChild(cr);
+          });
+
+          if (block.columns.length < 3) {
+            const addCol = document.createElement('button');
+            addCol.type = 'button'; addCol.className = 'btn btn-sm'; addCol.style.alignSelf = 'flex-start';
+            addCol.textContent = `+ 添加正文栏（当前 ${block.columns.length} 栏）`;
+            addCol.onclick = () => { block.columns.push({ zh: '', en: '' }); markDirty(); renderEditor(); };
+            wrap.appendChild(addCol);
+          }
+        } else if (block.type === 'image-pair' || block.type === 'image-asymmetric') {
+          block.items = block.items || [{ aspect: 1.778 }, { aspect: 1.778 }];
+          const topBar = document.createElement('div');
+          topBar.style.display = 'flex'; topBar.style.gap = '10px'; topBar.style.alignItems = 'flex-end'; topBar.style.flexWrap = 'wrap';
+          if (block.type === 'image-asymmetric') {
+            const rf = document.createElement('div');
+            rf.className = 'field';
+            rf.style.minWidth = '220px';
+            rf.innerHTML = `<label>错落分栏比例</label><select><option value="70-30" ${block.ratio !== '35-65' ? 'selected' : ''}>左宽右窄 (70 / 30)</option><option value="35-65" ${block.ratio === '35-65' ? 'selected' : ''}>左窄右宽 (35 / 65)</option></select>`;
+            rf.querySelector('select').onchange = (e) => { block.ratio = e.target.value; markDirty(); };
+            topBar.appendChild(rf);
+          } else if (block.items.length < 3) {
+            const addIt = document.createElement('button');
+            addIt.type = 'button'; addIt.className = 'btn btn-sm';
+            addIt.textContent = `+ 增加第 ${block.items.length + 1} 张（变三联排）`;
+            addIt.onclick = () => { block.items.push({ aspect: 1.778, caption: { zh: '', en: '' } }); markDirty(); renderEditor(); };
+            topBar.appendChild(addIt);
+          }
+          if (topBar.children.length) wrap.appendChild(topBar);
+
+          const dual = document.createElement('div');
+          dual.className = block.items.length >= 3 ? 'grid-3' : 'grid-2';
+          block.items.forEach((it, iIdx) => {
+            const col = document.createElement('div');
+            col.className = 'field';
+            col.style.background = 'var(--bg)';
+            col.style.padding = '12px';
+            col.style.borderRadius = '10px';
+            col.style.border = '1px solid var(--border)';
+
+            const lbl = document.createElement('label');
+            lbl.innerHTML = `<span>图片 ${iIdx + 1}</span>`;
+            if (block.type === 'image-pair' && block.items.length > 2) {
+              const delIt = document.createElement('button');
+              delIt.type = 'button'; delIt.className = 'btn btn-xs btn-danger'; delIt.textContent = '移除';
+              delIt.onclick = () => { block.items.splice(iIdx, 1); markDirty(); renderEditor(); };
+              lbl.appendChild(delIt);
+            }
+            col.appendChild(lbl);
+
+            col.appendChild(createUploadControl({
+              currentUrl: it.url || '',
+              accept: 'image/*,video/mp4,video/webm',
+              libType: 'all',
+              label: `上传图 / 动图 ${iIdx + 1}`,
+              onUploaded: (u) => { it.url = u; }
+            }));
+
+            const caps = document.createElement('div');
+            caps.className = 'grid-2';
+            caps.innerHTML = `
+              <input data-k="zh" placeholder="中文图注（可留空）" value="${esc(it.caption?.zh || '')}" />
+              <input data-k="en" placeholder="EN Caption" value="${esc(it.caption?.en || '')}" />
+            `;
+            caps.querySelector('[data-k="zh"]').oninput = (e) => { it.caption = it.caption || {}; it.caption.zh = e.target.value; markDirty(); };
+            caps.querySelector('[data-k="en"]').oninput = (e) => { it.caption = it.caption || {}; it.caption.en = e.target.value; markDirty(); };
+            col.append(caps, createAspectControl(it.aspect ?? 1.778, (v) => { it.aspect = v; }, '画幅比例'));
+            dual.appendChild(col);
+          });
+          wrap.appendChild(dual);
+        } else if (block.type === 'sticky-split') {
+          block.images = block.images || [];
+          const r1 = document.createElement('div');
+          r1.className = 'grid-3';
+          r1.innerHTML = `
+            <div class="field"><label>左侧索引</label><input data-k="idx" value="${esc(block.index || '')}" /></div>
+            <div class="field"><label>中文标题</label><input data-k="hZh" value="${esc(block.heading?.zh || '')}" /></div>
+            <div class="field"><label>英文标题</label><input data-k="hEn" value="${esc(block.heading?.en || '')}" /></div>
+          `;
+          r1.querySelector('[data-k="idx"]').oninput = (e) => { block.index = e.target.value; markDirty(); };
+          r1.querySelector('[data-k="hZh"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.zh = e.target.value; markDirty(); };
+          r1.querySelector('[data-k="hEn"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.en = e.target.value; markDirty(); };
+          wrap.appendChild(r1);
+
+          const r2 = document.createElement('div');
+          r2.className = 'grid-2';
+          r2.innerHTML = `
+            <div class="field"><label>左侧中文正文</label><textarea data-k="bZh">${esc(block.body?.zh || '')}</textarea></div>
+            <div class="field"><label>Left Body (EN)</label><textarea data-k="bEn">${esc(block.body?.en || '')}</textarea></div>
+          `;
+          r2.querySelector('[data-k="bZh"]').oninput = (e) => { block.body = block.body || {}; block.body.zh = e.target.value; markDirty(); };
+          r2.querySelector('[data-k="bEn"]').oninput = (e) => { block.body = block.body || {}; block.body.en = e.target.value; markDirty(); };
+          wrap.appendChild(r2);
+
+          const specField = document.createElement('div');
+          specField.className = 'field';
+          specField.innerHTML = `<label>左侧参数要点（每行一条，可留空）</label><textarea data-k="specs" style="min-height:60px;">${esc((block.specs || []).join('\n'))}</textarea>`;
+          specField.querySelector('[data-k="specs"]').oninput = (e) => {
+            block.specs = e.target.value.split('\n').map((s) => s.trim()).filter(Boolean);
+            markDirty();
+          };
+          wrap.appendChild(specField);
+
+          const imgList = document.createElement('div');
+          imgList.className = 'grid-2';
+          block.images.forEach((it, iIdx) => {
+            const box = document.createElement('div');
+            box.className = 'field';
+            box.style.background = 'var(--bg)'; box.style.padding = '10px'; box.style.borderRadius = '10px'; box.style.border = '1px solid var(--border)';
+            const lbl = document.createElement('label');
+            lbl.innerHTML = `<span>右侧连滚图 ${iIdx + 1}</span>`;
+            const rm = document.createElement('button');
+            rm.type = 'button'; rm.className = 'btn btn-xs btn-danger'; rm.textContent = '删图';
+            rm.onclick = () => { block.images.splice(iIdx, 1); markDirty(); renderEditor(); };
+            lbl.appendChild(rm);
+            box.appendChild(lbl);
+            box.appendChild(createUploadControl({
+              currentUrl: it.url || '',
+              accept: 'image/*,video/mp4,video/webm',
+              libType: 'all',
+              label: `上传图 / 动图 ${iIdx + 1}`,
+              onUploaded: (u) => { it.url = u; }
+            }));
+            const caps = document.createElement('div');
+            caps.className = 'grid-2';
+            caps.innerHTML = `
+              <input data-k="zh" placeholder="中文图注" value="${esc(it.caption?.zh || '')}" />
+              <input data-k="en" placeholder="EN Caption" value="${esc(it.caption?.en || '')}" />
+            `;
+            caps.querySelector('[data-k="zh"]').oninput = (e) => { it.caption = it.caption || {}; it.caption.zh = e.target.value; markDirty(); };
+            caps.querySelector('[data-k="en"]').oninput = (e) => { it.caption = it.caption || {}; it.caption.en = e.target.value; markDirty(); };
+            box.append(caps, createAspectControl(it.aspect ?? 1.778, (v) => { it.aspect = v; }, '画幅比例'));
+            imgList.appendChild(box);
+          });
+          wrap.appendChild(imgList);
+
+          const addImgBtn = document.createElement('button');
+          addImgBtn.type = 'button'; addImgBtn.className = 'btn btn-sm'; addImgBtn.style.alignSelf = 'flex-start';
+          addImgBtn.textContent = '+ 添加右侧连滚图片';
+          addImgBtn.onclick = () => { block.images.push({ aspect: 1.778, caption: { zh: '', en: '' } }); markDirty(); renderEditor(); };
+          wrap.appendChild(addImgBtn);
+        } else if (block.type === 'soundtrack') {
+          block.tracks = block.tracks || [];
+          const r1 = document.createElement('div');
+          r1.className = 'grid-3';
+          r1.innerHTML = `
+            <div class="field"><label>章节索引</label><input data-k="idx" value="${esc(block.index || '')}" /></div>
+            <div class="field"><label>中文章节标题</label><input data-k="hZh" value="${esc(block.heading?.zh || '')}" /></div>
+            <div class="field"><label>英文章节标题</label><input data-k="hEn" value="${esc(block.heading?.en || '')}" /></div>
+          `;
+          r1.querySelector('[data-k="idx"]').oninput = (e) => { block.index = e.target.value; markDirty(); };
+          r1.querySelector('[data-k="hZh"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.zh = e.target.value; markDirty(); };
+          r1.querySelector('[data-k="hEn"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.en = e.target.value; markDirty(); };
+          wrap.appendChild(r1);
+
+          const r2 = document.createElement('div');
+          r2.className = 'grid-3';
+          r2.innerHTML = `
+            <div class="field"><label>专辑中文名</label><input data-k="aZh" value="${esc(block.albumTitle?.zh || '')}" /></div>
+            <div class="field"><label>Album Title (EN)</label><input data-k="aEn" value="${esc(block.albumTitle?.en || '')}" /></div>
+            <div class="field"><label>Spotify 专辑链接</label><input data-k="sp" placeholder="https://open.spotify.com/album/..." value="${esc(block.spotifyUrl || '')}" /></div>
+          `;
+          r2.querySelector('[data-k="aZh"]').oninput = (e) => { block.albumTitle = block.albumTitle || {}; block.albumTitle.zh = e.target.value; markDirty(); };
+          r2.querySelector('[data-k="aEn"]').oninput = (e) => { block.albumTitle = block.albumTitle || {}; block.albumTitle.en = e.target.value; markDirty(); };
+          r2.querySelector('[data-k="sp"]').oninput = (e) => { block.spotifyUrl = e.target.value.trim(); markDirty(); };
+          wrap.appendChild(r2);
+
+          wrap.appendChild(createUploadControl({
+            currentUrl: block.coverUrl || '',
+            accept: 'image/*',
+            libType: 'image',
+            label: '上传专辑封面 (方形)',
+            onUploaded: (u) => { block.coverUrl = u; }
+          }));
+
+          const r3 = document.createElement('div');
+          r3.className = 'grid-2';
+          r3.innerHTML = `
+            <div class="field"><label>中文专辑简介</label><textarea data-k="nZh">${esc(block.note?.zh || '')}</textarea></div>
+            <div class="field"><label>Album Liner Note (EN)</label><textarea data-k="nEn">${esc(block.note?.en || '')}</textarea></div>
+          `;
+          r3.querySelector('[data-k="nZh"]').oninput = (e) => { block.note = block.note || {}; block.note.zh = e.target.value; markDirty(); };
+          r3.querySelector('[data-k="nEn"]').oninput = (e) => { block.note = block.note || {}; block.note.en = e.target.value; markDirty(); };
+          wrap.appendChild(r3);
+
+          const trackLines = block.tracks.map((tr) => `${tr.title || ''} | ${tr.artist || ''} | ${tr.duration || ''}${tr.highlight ? ' | *' : ''}`).join('\n');
+          const tlField = document.createElement('div');
+          tlField.className = 'field';
+          tlField.innerHTML = `<label>曲目列表（每行一首：曲名 | 音乐人 | 时长 | * 末尾加 * 标亮导演参与）</label><textarea data-k="tracks" style="min-height:170px;font-family:var(--font-mono);font-size:11.5px;">${esc(trackLines)}</textarea>`;
+          tlField.querySelector('[data-k="tracks"]').oninput = (e) => {
+            block.tracks = e.target.value.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+              const parts = line.split('|').map((s) => s.trim());
+              return {
+                title: parts[0] || '',
+                artist: parts[1] || '',
+                duration: parts[2] || '',
+                highlight: parts[3] === '*' || /hud|陈喆/i.test(parts[1] || '')
+              };
+            });
+            markDirty();
+          };
+          wrap.appendChild(tlField);
+        } else if (block.type === 'workflow') {
+          block.steps = block.steps || [];
+          const r1 = document.createElement('div');
+          r1.className = 'grid-3';
+          r1.innerHTML = `
+            <div class="field"><label>流程索引（如 PRODUCTION WORKFLOW）</label><input data-k="idx" value="${esc(block.index || '')}" /></div>
+            <div class="field"><label>中文主标题（可留空）</label><input data-k="hZh" value="${esc(block.heading?.zh || '')}" /></div>
+            <div class="field"><label>EN Heading (optional)</label><input data-k="hEn" value="${esc(block.heading?.en || '')}" /></div>
+          `;
+          r1.querySelector('[data-k="idx"]').oninput = (e) => { block.index = e.target.value; markDirty(); };
+          r1.querySelector('[data-k="hZh"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.zh = e.target.value; markDirty(); };
+          r1.querySelector('[data-k="hEn"]').oninput = (e) => { block.heading = block.heading || {}; block.heading.en = e.target.value; markDirty(); };
+          wrap.appendChild(r1);
+
+          const stList = document.createElement('div');
+          stList.className = 'credits-list';
+          block.steps.forEach((st, sIdx) => {
+            const row = document.createElement('div');
+            row.className = 'metric-row';
+            row.innerHTML = `
+              <div class="metric-row__grid">
+                <input data-k="num" placeholder="编号（如 01）" value="${esc(st.num || String(sIdx + 1).padStart(2, '0'))}" />
+                <div class="grid-2" style="gap:8px;">
+                  <input data-k="tZh" placeholder="阶段标题（中文/通用）" value="${esc(st.title?.zh || '')}" />
+                  <input data-k="tEn" placeholder="Step Title (EN)" value="${esc(st.title?.en || '')}" />
+                </div>
+                <div class="credit-row__ops">
+                  <button type="button" class="btn btn-xs" data-act="up" ${sIdx === 0 ? 'disabled' : ''}>↑</button>
+                  <button type="button" class="btn btn-xs" data-act="dn" ${sIdx === block.steps.length - 1 ? 'disabled' : ''}>↓</button>
+                  <button type="button" class="btn btn-xs btn-danger" data-act="del">删</button>
+                </div>
+              </div>
+              <div class="grid-2">
+                <input data-k="dZh" placeholder="中文说明（如 三维镜头预演 / 运镜与剪辑点设计）" value="${esc(st.desc?.zh || '')}" />
+                <input data-k="dEn" placeholder="EN Description" value="${esc(st.desc?.en || '')}" />
+              </div>
+            `;
+            row.querySelector('[data-k="num"]').oninput = (e) => { st.num = e.target.value.trim(); markDirty(); };
+            row.querySelector('[data-k="tZh"]').oninput = (e) => { st.title = st.title || {}; st.title.zh = e.target.value; markDirty(); };
+            row.querySelector('[data-k="tEn"]').oninput = (e) => { st.title = st.title || {}; st.title.en = e.target.value; markDirty(); };
+            row.querySelector('[data-k="dZh"]').oninput = (e) => { st.desc = st.desc || {}; st.desc.zh = e.target.value; markDirty(); };
+            row.querySelector('[data-k="dEn"]').oninput = (e) => { st.desc = st.desc || {}; st.desc.en = e.target.value; markDirty(); };
+            row.querySelector('[data-act="up"]').onclick = () => { [block.steps[sIdx - 1], block.steps[sIdx]] = [block.steps[sIdx], block.steps[sIdx - 1]]; markDirty(); renderEditor(); };
+            row.querySelector('[data-act="dn"]').onclick = () => { [block.steps[sIdx + 1], block.steps[sIdx]] = [block.steps[sIdx], block.steps[sIdx + 1]]; markDirty(); renderEditor(); };
+            row.querySelector('[data-act="del"]').onclick = () => { block.steps.splice(sIdx, 1); markDirty(); renderEditor(); };
+            stList.appendChild(row);
+          });
+          wrap.appendChild(stList);
+
+          const addStepBtn = document.createElement('button');
+          addStepBtn.type = 'button'; addStepBtn.className = 'btn btn-sm'; addStepBtn.style.alignSelf = 'flex-start';
+          addStepBtn.textContent = '+ 添加流程阶段';
+          addStepBtn.onclick = () => {
+            block.steps.push({ num: String(block.steps.length + 1).padStart(2, '0'), title: { zh: '', en: '' }, desc: { zh: '', en: '' } });
+            markDirty(); renderEditor();
+          };
+          wrap.appendChild(addStepBtn);
+        }
+
+        return wrap;
+      }
+
+      /* ---------- MAIN PROJECT EDITOR ---------- */
+      function renderEditor() {
+        const proj = projects[selectedIdx];
+        if (!proj) return;
+        previewLink.href = `/#project/${proj.id}`;
+        editorEl.innerHTML = '';
+
+        // CARD 1: BASIC INFO, RECOGNITION & COVER
+        const metaCard = document.createElement('section');
+        metaCard.className = 'card';
+        metaCard.innerHTML = `
+          <div class="card-head">
+            <div class="card-title">基础信息与画布氛围 <span class="tag">${esc(proj.id)}</span></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label class="check-chip" title="勾选后首页和作品列表不展示，仅通过预览链接可见">
+                <input type="checkbox" id="f-hidden" ${proj.hidden ? 'checked' : ''} />
+                <span>草稿隐藏</span>
+              </label>
+              <button class="btn btn-sm btn-danger" id="del-proj-btn" type="button">删除此作品</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>中文标题</label><input id="f-zh" value="${esc(proj.zh || '')}" /></div>
+            <div class="field"><label>英文标题 (English Title)</label><input id="f-en" value="${esc(proj.en || '')}" /></div>
+            <div class="field"><label>URL 标识 (Slug)</label><input id="f-id" value="${esc(proj.id || '')}" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>列表短标题 中文</label><input id="f-lt-zh" placeholder="留空则自动从标题拆分" value="${esc(proj.listTitle?.zh || '')}" /></div>
+            <div class="field"><label>List Title EN</label><input id="f-lt-en" placeholder="留空则自动从标题拆分" value="${esc(proj.listTitle?.en || '')}" /></div>
+            <div class="field"><label>列表副标题 中文</label><input id="f-ls-zh" placeholder="留空则自动从标题拆分" value="${esc(proj.listSub?.zh || '')}" /></div>
+            <div class="field"><label>List Subtitle EN</label><input id="f-ls-en" placeholder="留空则自动从标题拆分" value="${esc(proj.listSub?.en || '')}" /></div>
+          </div>
+          <div class="grid-4">
+            <div class="field"><label>筛选大类 (导航栏筛选)</label>
+              <select id="f-cat">
+                <option value="film" ${proj.cat === 'film' ? 'selected' : ''}>MV / 广告 (MV &amp; AD)</option>
+                <option value="stage" ${proj.cat === 'stage' ? 'selected' : ''}>演唱会 (CONCERT)</option>
+                <option value="exp" ${proj.cat === 'exp' ? 'selected' : ''}>多媒体数字 (MULTIMEDIA)</option>
+              </select>
+            </div>
+            <div class="field"><label>自定义分类显示 (中文)</label><input id="f-cat-zh" placeholder="如 商业广告 / 音乐录影带" value="${esc(proj.catLabel?.zh || '')}" /></div>
+            <div class="field"><label>Category Label (EN)</label><input id="f-cat-en" placeholder="e.g. Commercial Film" value="${esc(proj.catLabel?.en || '')}" /></div>
+            <div class="field"><label>年份（可留空）</label><input id="f-year" type="number" placeholder="如 2017" value="${esc(proj.year || '')}" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>详情页画布底色</label>
+              <select id="f-theme">
+                <option value="dark" ${proj.canvasTheme !== 'light' ? 'selected' : ''}>影院暗黑 (Dark Cinema)</option>
+                <option value="light" ${proj.canvasTheme === 'light' ? 'selected' : ''}>画廊冷白 (Gallery Paper)</option>
+              </select>
+            </div>
+            <div class="field"><label>顶部副标 / 规格（中文，可留空）</label><input id="f-spec-zh" placeholder="如 百雀羚 · 品牌创意广告（留空隐藏）" value="${esc(proj.formatSpec?.zh || '')}" /></div>
+            <div class="field"><label>Top Spec / Tagline (EN, optional)</label><input id="f-spec-en" placeholder="e.g. PECHOIN · BRAND FILM" value="${esc(proj.formatSpec?.en || '')}" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>右上角标签（中文，留空则隐藏）</label><input id="f-badge-zh" placeholder="默认：精选档案" value="${esc(proj.badge === undefined ? '精选档案' : (proj.badge?.zh || ''))}" /></div>
+            <div class="field"><label>Top-Right Badge (EN)</label><input id="f-badge-en" placeholder="Default: SELECTED ARCHIVE" value="${esc(proj.badge === undefined ? 'SELECTED ARCHIVE' : (proj.badge?.en || ''))}" /></div>
+            <div class="field"><label>封面卡片画幅比 (上传封面自动识别)</label><input id="f-aspect" type="number" step="0.01" value="${esc(proj.aspect || 1.778)}" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>担任职责（中文，用逗号或空格分隔）</label><input id="f-roles-zh" value="${esc((proj.roles?.zh || []).join(', '))}" /></div>
+            <div class="field"><label>Disciplines / Roles (EN, comma-separated)</label><input id="f-roles-en" value="${esc((proj.roles?.en || []).join(', '))}" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>中文作品简介（支持回车分段）</label><textarea id="f-desc-zh" style="min-height:126px;">${esc(proj.desc?.zh || '')}</textarea></div>
+            <div class="field"><label>English Synopsis (supports line breaks)</label><textarea id="f-desc-en" style="min-height:126px;">${esc(proj.desc?.en || '')}</textarea></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>荣誉与反响 / Recognition（中文，留空自动隐藏）</label><textarea id="f-rec-zh" placeholder="如：微博 2 亿浏览量、2016 年度突破营销盘点……">${esc(proj.recognition?.zh || '')}</textarea></div>
+            <div class="field"><label>Recognition / Press / Impact (EN, optional)</label><textarea id="f-rec-en" placeholder="e.g. 200M+ Weibo views, 2016 Breakthrough Marketing...">${esc(proj.recognition?.en || '')}</textarea></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>PDF 版式</label>
+              <select id="f-pdf-layout">
+                <option value="" ${!proj.pdf?.layout ? 'selected' : ''}>自动选择 (默认)</option>
+                <option value="feature" ${proj.pdf?.layout === 'feature' ? 'selected' : ''}>大图+4格 (feature)</option>
+                <option value="stack" ${proj.pdf?.layout === 'stack' ? 'selected' : ''}>横幅+3格 (stack)</option>
+                <option value="solo" ${proj.pdf?.layout === 'solo' ? 'selected' : ''}>竖幅+2格 (solo)</option>
+              </select>
+            </div>
+            <div class="field"><label>PDF 图片（每行一个 media/ 路径，首张为主图；留空自动选取）</label><textarea id="f-pdf-images" placeholder="media/project/cover.webp&#10;media/project/still-01.webp">${esc((proj.pdf?.images || []).join('\n'))}</textarea></div>
+          </div>
+          <div class="field"><label>首页蜂群 &amp; Works 封面图</label><div id="cover-upload-slot"></div></div>
+        `;
+        editorEl.appendChild(metaCard);
+
+        metaCard.querySelector('#f-hidden').onchange = (e) => { proj.hidden = e.target.checked; markDirty(); renderSidebar(); };
+        metaCard.querySelector('#f-zh').oninput = (e) => { proj.zh = e.target.value; markDirty(); renderSidebar(); };
+        metaCard.querySelector('#f-en').oninput = (e) => { proj.en = e.target.value; markDirty(); renderSidebar(); };
+        metaCard.querySelector('#f-id').oninput = (e) => {
+          proj.id = e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+          previewLink.href = `/#project/${proj.id}`;
+          markDirty();
+        };
+        metaCard.querySelector('#f-id').onblur = (e) => {
+          const cleaned = e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+          if (cleaned && cleaned !== proj.id) {
+            proj.id = cleaned;
+            e.target.value = cleaned;
+            previewLink.href = `/#project/${proj.id}`;
+            markDirty();
+          }
+        };
+        metaCard.querySelector('#f-cat').onchange = (e) => {
+          proj.cat = e.target.value;
+          if (!proj.catLabel?.zh && !proj.catLabel?.en) {
+            proj.catLabel = { ...CAT_DEFAULTS[e.target.value] };
+            metaCard.querySelector('#f-cat-zh').value = proj.catLabel.zh;
+            metaCard.querySelector('#f-cat-en').value = proj.catLabel.en;
+          }
+          markDirty();
+        };
+        metaCard.querySelector('#f-cat-zh').oninput = (e) => { proj.catLabel = proj.catLabel || {}; proj.catLabel.zh = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-cat-en').oninput = (e) => { proj.catLabel = proj.catLabel || {}; proj.catLabel.en = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-year').oninput = (e) => {
+          const v = e.target.value.trim();
+          proj.year = v ? (parseInt(v, 10) || '') : '';
+          markDirty(); renderSidebar();
+        };
+        metaCard.querySelector('#f-theme').onchange = (e) => { proj.canvasTheme = e.target.value; markDirty(); renderSidebar(); };
+        metaCard.querySelector('#f-spec-zh').oninput = (e) => { proj.formatSpec = proj.formatSpec || {}; proj.formatSpec.zh = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-spec-en').oninput = (e) => { proj.formatSpec = proj.formatSpec || {}; proj.formatSpec.en = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-lt-zh').oninput = (e) => { proj.listTitle = proj.listTitle || {}; proj.listTitle.zh = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-lt-en').oninput = (e) => { proj.listTitle = proj.listTitle || {}; proj.listTitle.en = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-ls-zh').oninput = (e) => { proj.listSub = proj.listSub || {}; proj.listSub.zh = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-ls-en').oninput = (e) => { proj.listSub = proj.listSub || {}; proj.listSub.en = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-badge-zh').oninput = (e) => { proj.badge = proj.badge || { en: '', zh: '' }; proj.badge.zh = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-badge-en').oninput = (e) => { proj.badge = proj.badge || { en: '', zh: '' }; proj.badge.en = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-aspect').oninput = (e) => { proj.aspect = parseFloat(e.target.value) || 1.778; markDirty(); };
+        metaCard.querySelector('#f-roles-zh').oninput = (e) => { proj.roles = proj.roles || {}; proj.roles.zh = e.target.value.split(/[,，、]/).map((s) => s.trim()).filter(Boolean); markDirty(); };
+        metaCard.querySelector('#f-roles-en').oninput = (e) => { proj.roles = proj.roles || {}; proj.roles.en = e.target.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean); markDirty(); };
+        metaCard.querySelector('#f-desc-zh').oninput = (e) => { proj.desc = proj.desc || {}; proj.desc.zh = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-desc-en').oninput = (e) => { proj.desc = proj.desc || {}; proj.desc.en = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-rec-zh').oninput = (e) => { proj.recognition = proj.recognition || {}; proj.recognition.zh = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-rec-en').oninput = (e) => { proj.recognition = proj.recognition || {}; proj.recognition.en = e.target.value; markDirty(); };
+        metaCard.querySelector('#f-pdf-layout').onchange = (e) => {
+          const v = e.target.value;
+          if (v) {
+            proj.pdf = proj.pdf || {};
+            proj.pdf.layout = v;
+          } else if (proj.pdf) {
+            delete proj.pdf.layout;
+            if (!Object.keys(proj.pdf).length) delete proj.pdf;
+          }
+          markDirty();
+        };
+        metaCard.querySelector('#f-pdf-images').oninput = (e) => {
+          const lines = e.target.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+          if (lines.length) {
+            proj.pdf = proj.pdf || {};
+            proj.pdf.images = lines;
+          } else if (proj.pdf) {
+            delete proj.pdf.images;
+            if (!Object.keys(proj.pdf).length) delete proj.pdf;
+          }
+          markDirty();
+        };
+
+        metaCard.querySelector('#del-proj-btn').onclick = () => {
+          if (projects.length <= 1) return alert('至少需要保留 1 个作品。');
+          if (!confirm(`确定删除作品「${proj.zh || proj.en}」？`)) return;
+          projects.splice(selectedIdx, 1);
+          selectedIdx = Math.max(0, selectedIdx - 1);
+          markDirty(); renderSidebar(); renderEditor();
+        };
+
+        metaCard.querySelector('#cover-upload-slot').appendChild(createUploadControl({
+          currentUrl: proj.coverUrl || '',
+          accept: 'image/*',
+          libType: 'image',
+          label: '上传封面图',
+          onUploaded: (u) => {
+            proj.coverUrl = u;
+            detectImageAspect(u, (asp) => {
+              proj.aspect = asp;
+              const aspIn = metaCard.querySelector('#f-aspect');
+              if (aspIn) aspIn.value = asp;
+            });
+          }
+        }));
+
+        // CARD 1.5: AWARDS & HONORS (TRIGGERS PRESTIGE VISUAL HIERARCHY)
+        const awardsCard = document.createElement('section');
+        proj.awards = proj.awards || [];
+        const hasAnyAward = proj.awards.some((a) => a && (a.festival?.zh || a.festival?.en || a.honor?.zh || a.honor?.en));
+        awardsCard.className = 'card' + (hasAnyAward ? ' card--award' : '');
+        awardsCard.innerHTML = `
+          <div class="card-head">
+            <div class="card-title">奖项与荣誉 · AWARDS &amp; HONORS <span class="tag" style="${hasAnyAward ? 'background:rgba(229,196,109,0.2);color:#e5c46d;' : ''}">${proj.awards.length} 项</span></div>
+            <span class="field-hint">填写奖项后前台自动激活「获奖作品」专属香槟金视觉层级（详情荣誉铭牌 + 列表桂冠 + 光标金标 + 获奖筛选）</span>
+          </div>
+        `;
+        const awardsList = document.createElement('div');
+        awardsList.className = 'credits-list';
+        proj.awards.forEach((aw, aIdx) => {
+          const row = document.createElement('div');
+          row.className = 'award-row';
+          row.innerHTML = `
+            <div class="award-row__grid">
+              <input data-k="year" placeholder="获奖年份" value="${esc(aw.year || '')}" />
+              <select data-k="metal">
+                <option value="gold" ${aw.metal !== 'silver' ? 'selected' : ''}>金白流光 Gold</option>
+                <option value="silver" ${aw.metal === 'silver' ? 'selected' : ''}>银白流光 Silver</option>
+              </select>
+              <input data-k="fZh" placeholder="奖项/影展中文（如 中国广告影片金狮奖）" value="${esc(aw.festival?.zh || '')}" />
+              <input data-k="fEn" placeholder="Festival / Award (EN)" value="${esc(aw.festival?.en || '')}" />
+              <div class="credit-row__ops">
+                <button type="button" class="btn btn-xs" data-act="up" ${aIdx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="btn btn-xs" data-act="dn" ${aIdx === proj.awards.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="btn btn-xs btn-danger" data-act="del">删</button>
+              </div>
+            </div>
+            <div class="award-row__grid-2">
+              <input data-k="hZh" placeholder="获奖类别中文（如 最佳病毒视频）" value="${esc(aw.honor?.zh || '')}" />
+              <input data-k="hEn" placeholder="Honor / Category (EN, e.g. Best Viral Video)" value="${esc(aw.honor?.en || '')}" />
+              <input data-k="tZh" placeholder="右侧级别角标（如 BEST VIRAL VIDEO — WINNER）" value="${esc(aw.tier?.zh || '')}" />
+              <input data-k="tEn" placeholder="Tier Badge (EN, e.g. WINNER)" value="${esc(aw.tier?.en || '')}" />
+            </div>
+          `;
+          row.querySelector('[data-k="year"]').oninput = (e) => { aw.year = e.target.value.trim(); markDirty(); };
+          row.querySelector('[data-k="metal"]').onchange = (e) => { aw.metal = e.target.value; markDirty(); renderSidebar(); };
+          row.querySelector('[data-k="fZh"]').oninput = (e) => { aw.festival = aw.festival || {}; aw.festival.zh = e.target.value; markDirty(); renderSidebar(); };
+          row.querySelector('[data-k="fEn"]').oninput = (e) => { aw.festival = aw.festival || {}; aw.festival.en = e.target.value; markDirty(); renderSidebar(); };
+          row.querySelector('[data-k="hZh"]').oninput = (e) => { aw.honor = aw.honor || {}; aw.honor.zh = e.target.value; markDirty(); renderSidebar(); };
+          row.querySelector('[data-k="hEn"]').oninput = (e) => { aw.honor = aw.honor || {}; aw.honor.en = e.target.value; markDirty(); renderSidebar(); };
+          row.querySelector('[data-k="tZh"]').oninput = (e) => { aw.tier = aw.tier || {}; aw.tier.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="tEn"]').oninput = (e) => { aw.tier = aw.tier || {}; aw.tier.en = e.target.value; markDirty(); };
+          row.querySelector('[data-act="up"]').onclick = () => { [proj.awards[aIdx - 1], proj.awards[aIdx]] = [proj.awards[aIdx], proj.awards[aIdx - 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="dn"]').onclick = () => { [proj.awards[aIdx + 1], proj.awards[aIdx]] = [proj.awards[aIdx], proj.awards[aIdx + 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="del"]').onclick = () => { proj.awards.splice(aIdx, 1); markDirty(); renderSidebar(); renderEditor(); };
+          awardsList.appendChild(row);
+        });
+        awardsCard.appendChild(awardsList);
+
+        const awardsAddBar = document.createElement('div');
+        awardsAddBar.className = 'add-block-bar';
+        const addAwardBtn = document.createElement('button');
+        addAwardBtn.type = 'button'; addAwardBtn.className = 'btn btn-sm'; addAwardBtn.textContent = '+ 添加奖项荣誉';
+        addAwardBtn.onclick = () => {
+          proj.awards.push({
+            year: String(proj.year || ''),
+            festival: { zh: '', en: '' },
+            honor: { zh: '', en: '' },
+            tier: { zh: 'WINNER', en: 'WINNER' }
+          });
+          markDirty(); renderSidebar(); renderEditor();
+        };
+        awardsAddBar.appendChild(addAwardBtn);
+        awardsCard.appendChild(awardsAddBar);
+        editorEl.appendChild(awardsCard);
+
+        // CARD 2: FLEXIBLE CREDITS MATRIX
+        const creditsCard = document.createElement('section');
+        creditsCard.className = 'card';
+        proj.credits = proj.credits || [];
+        creditsCard.innerHTML = `
+          <div class="card-head">
+            <div class="card-title">档案信息矩阵 · CREDITS MATRIX <span class="tag">${proj.credits.length} 项</span></div>
+            <span class="field-hint">自由增删客户 / 类别 / 职责 / 机构 / 规格等字段，为空则前台自动隐藏</span>
+          </div>
+        `;
+        const creditsList = document.createElement('div');
+        creditsList.className = 'credits-list';
+        proj.credits.forEach((cr, cIdx) => {
+          const row = document.createElement('div');
+          row.className = 'credit-row';
+          row.innerHTML = `
+            <input data-k="lZh" placeholder="中文字段名（如 客户）" value="${esc(cr.label?.zh || '')}" />
+            <input data-k="lEn" placeholder="EN Label (e.g. CLIENT)" value="${esc(cr.label?.en || '')}" />
+            <input data-k="vZh" placeholder="中文内容（如 百雀羚 Pechoin）" value="${esc(cr.value?.zh || '')}" />
+            <input data-k="vEn" placeholder="EN Value (e.g. Pechoin)" value="${esc(cr.value?.en || '')}" />
+            <div class="credit-row__ops">
+              <label class="check-chip" title="长文本可勾选占 2 列宽度"><input type="checkbox" data-k="wide" ${cr.wide ? 'checked' : ''} />宽</label>
+              <button type="button" class="btn btn-xs" data-act="up" ${cIdx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn btn-xs" data-act="dn" ${cIdx === proj.credits.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn btn-xs btn-danger" data-act="del">删</button>
+            </div>
+          `;
+          row.querySelector('[data-k="lZh"]').oninput = (e) => { cr.label = cr.label || {}; cr.label.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="lEn"]').oninput = (e) => { cr.label = cr.label || {}; cr.label.en = e.target.value; markDirty(); };
+          row.querySelector('[data-k="vZh"]').oninput = (e) => { cr.value = cr.value || {}; cr.value.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="vEn"]').oninput = (e) => { cr.value = cr.value || {}; cr.value.en = e.target.value; markDirty(); };
+          row.querySelector('[data-k="wide"]').onchange = (e) => { cr.wide = e.target.checked; markDirty(); };
+          row.querySelector('[data-act="up"]').onclick = () => { [proj.credits[cIdx - 1], proj.credits[cIdx]] = [proj.credits[cIdx], proj.credits[cIdx - 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="dn"]').onclick = () => { [proj.credits[cIdx + 1], proj.credits[cIdx]] = [proj.credits[cIdx], proj.credits[cIdx + 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="del"]').onclick = () => { proj.credits.splice(cIdx, 1); markDirty(); renderEditor(); };
+          creditsList.appendChild(row);
+        });
+        creditsCard.appendChild(creditsList);
+
+        const creditAddBar = document.createElement('div');
+        creditAddBar.className = 'add-block-bar';
+        [
+          { label: '+ 艺人 Artist', item: () => ({ label: { zh: '艺人', en: 'ARTIST' }, value: { zh: '', en: '' } }) },
+          { label: '+ 活动 Event', item: () => ({ label: { zh: '盛典活动', en: 'EVENT' }, value: { zh: '', en: '' } }) },
+          { label: '+ 客户 Client', item: () => ({ label: { zh: '客户', en: 'CLIENT' }, value: { zh: '', en: '' } }) },
+          { label: '+ 年份 Year', item: () => ({ label: { zh: '年份', en: 'YEAR' }, value: { zh: String(proj.year || 2026), en: String(proj.year || 2026) } }) },
+          { label: '+ 职责 Role', item: () => ({ label: { zh: '担任职责', en: 'ROLE' }, value: { zh: '', en: '' } }) },
+          { label: '+ 时长 Duration', item: () => ({ label: { zh: '时长', en: 'DURATION' }, value: { zh: '', en: '' } }) },
+          { label: '+ 类型 Category', item: () => ({ label: { zh: '类型', en: 'CATEGORY' }, value: { zh: '', en: '' } }) },
+          { label: '+ 企划 Project', item: () => ({ label: { zh: '企划', en: 'PROJECT' }, value: { zh: '', en: '' } }) },
+          { label: '+ 亮点 Highlight', item: () => ({ label: { zh: '亮点', en: 'HIGHLIGHT' }, value: { zh: '', en: '' } }) },
+          { label: '+ 制作机构 Production', item: () => ({ label: { zh: '制作方', en: 'PRODUCTION' }, value: { zh: '', en: '' } }) },
+          { label: '+ 自定义字段', item: () => ({ label: { zh: '', en: '' }, value: { zh: '', en: '' } }) }
+        ].forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn btn-sm'; btn.textContent = p.label;
+          btn.onclick = () => { proj.credits.push(p.item()); markDirty(); renderEditor(); };
+          creditAddBar.appendChild(btn);
+        });
+        creditsCard.appendChild(creditAddBar);
+        editorEl.appendChild(creditsCard);
+
+        // CARD 2.1: EXHIBITIONS / LIVE PROGRAM / TOUR DATES
+        const exCard = document.createElement('section');
+        exCard.className = 'card';
+        proj.exhibitions = proj.exhibitions || [];
+        exCard.innerHTML = `
+          <div class="card-head">
+            <div class="card-title">展览 / 演出单元与日程 · EXHIBITIONS &amp; LIVE PROGRAM <span class="tag">${proj.exhibitions.length} 场</span></div>
+            <span class="field-hint">适用于艺术巡展、影展放映、盛典演出单元或巡演场次；留空则前台自动隐藏</span>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>自定义中文栏目标题（留空默认：展览与展映）</label><input id="f-el-zh" placeholder="如：演出单元 / 巡演场次 / 展览与展映" value="${esc(proj.exhibitionsLabel?.zh || '')}" /></div>
+            <div class="field"><label>Custom EN Label (Default: EXHIBITIONS)</label><input id="f-el-en" placeholder="e.g. LIVE PROGRAM / TOUR DATES" value="${esc(proj.exhibitionsLabel?.en || '')}" /></div>
+          </div>
+        `;
+        exCard.querySelector('#f-el-zh').oninput = (e) => {
+          proj.exhibitionsLabel = proj.exhibitionsLabel || { zh: '', en: '' };
+          proj.exhibitionsLabel.zh = e.target.value;
+          markDirty();
+        };
+        exCard.querySelector('#f-el-en').oninput = (e) => {
+          proj.exhibitionsLabel = proj.exhibitionsLabel || { zh: '', en: '' };
+          proj.exhibitionsLabel.en = e.target.value;
+          markDirty();
+        };
+        const exList = document.createElement('div');
+        exList.className = 'credits-list';
+        proj.exhibitions.forEach((ex, eIdx) => {
+          const row = document.createElement('div');
+          row.className = 'metric-row';
+          row.innerHTML = `
+            <div class="metric-row__grid">
+              <input data-k="date" placeholder="展期（如 2016.09）" value="${esc(ex.date || '')}" />
+              <div class="grid-2" style="gap:8px;">
+                <input data-k="cZh" placeholder="城市中文（如 伦敦）" value="${esc(ex.city?.zh || '')}" />
+                <input data-k="cEn" placeholder="City (e.g. London)" value="${esc(ex.city?.en || '')}" />
+              </div>
+              <div class="credit-row__ops">
+                <button type="button" class="btn btn-xs" data-act="up" ${eIdx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="btn btn-xs" data-act="dn" ${eIdx === proj.exhibitions.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="btn btn-xs btn-danger" data-act="del">删</button>
+              </div>
+            </div>
+            <div class="metric-row__grid-2">
+              <input data-k="tZh" placeholder="展览/影展中文名" value="${esc(ex.title?.zh || '')}" />
+              <input data-k="tEn" placeholder="Exhibition Title (EN)" value="${esc(ex.title?.en || '')}" />
+              <input data-k="vZh" placeholder="展出地点/机构（中文）" value="${esc(ex.venue?.zh || '')}" />
+              <input data-k="vEn" placeholder="Venue / Institution (EN)" value="${esc(ex.venue?.en || '')}" />
+            </div>
+          `;
+          row.querySelector('[data-k="date"]').oninput = (e) => { ex.date = e.target.value.trim(); markDirty(); };
+          row.querySelector('[data-k="cZh"]').oninput = (e) => { ex.city = ex.city || {}; ex.city.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="cEn"]').oninput = (e) => { ex.city = ex.city || {}; ex.city.en = e.target.value; markDirty(); };
+          row.querySelector('[data-k="tZh"]').oninput = (e) => { ex.title = ex.title || {}; ex.title.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="tEn"]').oninput = (e) => { ex.title = ex.title || {}; ex.title.en = e.target.value; markDirty(); };
+          row.querySelector('[data-k="vZh"]').oninput = (e) => { ex.venue = ex.venue || {}; ex.venue.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="vEn"]').oninput = (e) => { ex.venue = ex.venue || {}; ex.venue.en = e.target.value; markDirty(); };
+          row.querySelector('[data-act="up"]').onclick = () => { [proj.exhibitions[eIdx - 1], proj.exhibitions[eIdx]] = [proj.exhibitions[eIdx], proj.exhibitions[eIdx - 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="dn"]').onclick = () => { [proj.exhibitions[eIdx + 1], proj.exhibitions[eIdx]] = [proj.exhibitions[eIdx], proj.exhibitions[eIdx + 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="del"]').onclick = () => { proj.exhibitions.splice(eIdx, 1); markDirty(); renderEditor(); };
+          exList.appendChild(row);
+        });
+        exCard.appendChild(exList);
+
+        const exAddBar = document.createElement('div');
+        exAddBar.className = 'add-block-bar';
+        const addExBtn = document.createElement('button');
+        addExBtn.type = 'button'; addExBtn.className = 'btn btn-sm'; addExBtn.textContent = '+ 添加展览 / 展映';
+        addExBtn.onclick = () => {
+          proj.exhibitions.push({ date: String(proj.year || ''), title: { zh: '', en: '' }, venue: { zh: '', en: '' }, city: { zh: '', en: '' } });
+          markDirty(); renderEditor();
+        };
+        exAddBar.appendChild(addExBtn);
+        exCard.appendChild(exAddBar);
+        editorEl.appendChild(exCard);
+
+        // CARD 2.2: IMPACT METRICS
+        const metricsCard = document.createElement('section');
+        metricsCard.className = 'card';
+        proj.metrics = proj.metrics || [];
+        metricsCard.innerHTML = `
+          <div class="card-head">
+            <div class="card-title">关键指标与亮点 · IMPACT &amp; HIGHLIGHTS <span class="tag">${proj.metrics.length} 项</span></div>
+            <span class="field-hint">支持传播成绩、舞台/灯光规模、技术亮点等；留空则前台自动隐藏</span>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>自定义中文栏目标题（留空默认：传播成绩）</label><input id="f-ml-zh" placeholder="如：声光装置 / 舞台规格 / 传播成绩" value="${esc(proj.metricsLabel?.zh || '')}" /></div>
+            <div class="field"><label>Custom EN Label (Default: IMPACT)</label><input id="f-ml-en" placeholder="e.g. AUDIOVISUAL / STAGE SPECS" value="${esc(proj.metricsLabel?.en || '')}" /></div>
+          </div>
+        `;
+        metricsCard.querySelector('#f-ml-zh').oninput = (e) => {
+          proj.metricsLabel = proj.metricsLabel || { zh: '', en: '' };
+          proj.metricsLabel.zh = e.target.value;
+          markDirty();
+        };
+        metricsCard.querySelector('#f-ml-en').oninput = (e) => {
+          proj.metricsLabel = proj.metricsLabel || { zh: '', en: '' };
+          proj.metricsLabel.en = e.target.value;
+          markDirty();
+        };
+        const metricsList = document.createElement('div');
+        metricsList.className = 'credits-list';
+        proj.metrics.forEach((m, mIdx) => {
+          const valZh = typeof m.value === 'object' ? (m.value?.zh || '') : (m.value || '');
+          const valEn = typeof m.value === 'object' ? (m.value?.en || '') : '';
+          const syncVal = (zhStr, enStr) => {
+            if (enStr && enStr !== zhStr) {
+              m.value = { zh: zhStr, en: enStr };
+            } else {
+              m.value = zhStr;
+            }
+          };
+          const row = document.createElement('div');
+          row.className = 'metric-row' + (m.featured ? ' metric-row--featured' : '');
+          row.innerHTML = `
+            <div class="metric-row__grid">
+              <input data-k="vZh" placeholder="核心数值（中文/通用，如 1 BILLION+ 或 1亿+）" value="${esc(valZh)}" />
+              <input data-k="vEn" placeholder="EN Value（可选，留空同左侧，如 100M+）" value="${esc(valEn)}" />
+              <div class="credit-row__ops">
+                <label class="check-chip" title="勾选后作为通栏主推大字置顶展示"><input type="checkbox" data-k="feat" ${m.featured ? 'checked' : ''} />主推</label>
+                <button type="button" class="btn btn-xs" data-act="up" ${mIdx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="btn btn-xs" data-act="dn" ${mIdx === proj.metrics.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="btn btn-xs btn-danger" data-act="del">删</button>
+              </div>
+            </div>
+            <div class="metric-row__grid-2">
+              <input data-k="lZh" placeholder="中文主说明（如 MV点击量）" value="${esc(m.label?.zh || '')}" />
+              <input data-k="lEn" placeholder="EN Label (e.g. Official MV Views)" value="${esc(m.label?.en || '')}" />
+              <input data-k="sZh" placeholder="中文补充小字（可选，如 截至2016年1月）" value="${esc(m.sub?.zh || '')}" />
+              <input data-k="sEn" placeholder="EN Sub-note (optional)" value="${esc(m.sub?.en || '')}" />
+            </div>
+          `;
+          const vZhIn = row.querySelector('[data-k="vZh"]');
+          const vEnIn = row.querySelector('[data-k="vEn"]');
+          vZhIn.oninput = () => { syncVal(vZhIn.value, vEnIn.value); markDirty(); };
+          vEnIn.oninput = () => { syncVal(vZhIn.value, vEnIn.value); markDirty(); };
+          row.querySelector('[data-k="feat"]').onchange = (e) => { m.featured = e.target.checked; markDirty(); renderEditor(); };
+          row.querySelector('[data-k="lZh"]').oninput = (e) => { m.label = m.label || {}; m.label.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="lEn"]').oninput = (e) => { m.label = m.label || {}; m.label.en = e.target.value; markDirty(); };
+          row.querySelector('[data-k="sZh"]').oninput = (e) => { m.sub = m.sub || {}; m.sub.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="sEn"]').oninput = (e) => { m.sub = m.sub || {}; m.sub.en = e.target.value; markDirty(); };
+          row.querySelector('[data-act="up"]').onclick = () => { [proj.metrics[mIdx - 1], proj.metrics[mIdx]] = [proj.metrics[mIdx], proj.metrics[mIdx - 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="dn"]').onclick = () => { [proj.metrics[mIdx + 1], proj.metrics[mIdx]] = [proj.metrics[mIdx], proj.metrics[mIdx + 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="del"]').onclick = () => { proj.metrics.splice(mIdx, 1); markDirty(); renderEditor(); };
+          metricsList.appendChild(row);
+        });
+        metricsCard.appendChild(metricsList);
+
+        const metricsAddBar = document.createElement('div');
+        metricsAddBar.className = 'add-block-bar';
+        const addMetricBtn = document.createElement('button');
+        addMetricBtn.type = 'button'; addMetricBtn.className = 'btn btn-sm'; addMetricBtn.textContent = '+ 添加数据指标';
+        addMetricBtn.onclick = () => {
+          proj.metrics.push({ value: '', label: { zh: '', en: '' }, sub: { zh: '', en: '' } });
+          markDirty(); renderEditor();
+        };
+        metricsAddBar.appendChild(addMetricBtn);
+        metricsCard.appendChild(metricsAddBar);
+        editorEl.appendChild(metricsCard);
+
+        // CARD 2.4: WATCH PLATFORMS (BILIBILI / YOUTUBE / MAFF / VIMEO)
+        const watchCard = document.createElement('section');
+        watchCard.className = 'card';
+        proj.watchLinks = proj.watchLinks || [];
+        watchCard.innerHTML = `
+          <div class="card-head">
+            <div class="card-title">在线观看平台 · WATCH PLATFORMS <span class="tag">${proj.watchLinks.length} 个</span></div>
+            <span class="field-hint">以醒目播放按钮展示正片平台（Bilibili / YouTube / MAFF / Vimeo），留空则前台隐藏</span>
+          </div>
+        `;
+        const watchList = document.createElement('div');
+        watchList.className = 'credits-list';
+        proj.watchLinks.forEach((wl, wIdx) => {
+          const row = document.createElement('div');
+          row.className = 'press-row';
+          row.innerHTML = `
+            <input data-k="nZh" placeholder="平台名（如 BILIBILI）" value="${esc(wl.name?.zh || (typeof wl.name === 'string' ? wl.name : ''))}" />
+            <input data-k="nEn" placeholder="Platform (EN)" value="${esc(wl.name?.en || (typeof wl.name === 'string' ? wl.name : ''))}" />
+            <input data-k="url" placeholder="https://..." value="${esc(wl.url || '')}" />
+            <div class="credit-row__ops">
+              <button type="button" class="btn btn-xs" data-act="up" ${wIdx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn btn-xs" data-act="dn" ${wIdx === proj.watchLinks.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn btn-xs btn-danger" data-act="del">删</button>
+            </div>
+          `;
+          row.querySelector('[data-k="nZh"]').oninput = (e) => { wl.name = typeof wl.name === 'object' ? wl.name : { zh: '', en: '' }; wl.name.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="nEn"]').oninput = (e) => { wl.name = typeof wl.name === 'object' ? wl.name : { zh: '', en: '' }; wl.name.en = e.target.value; markDirty(); };
+          row.querySelector('[data-k="url"]').oninput = (e) => { wl.url = cleanPressUrl(e.target.value); markDirty(); };
+          row.querySelector('[data-act="up"]').onclick = () => { [proj.watchLinks[wIdx - 1], proj.watchLinks[wIdx]] = [proj.watchLinks[wIdx], proj.watchLinks[wIdx - 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="dn"]').onclick = () => { [proj.watchLinks[wIdx + 1], proj.watchLinks[wIdx]] = [proj.watchLinks[wIdx], proj.watchLinks[wIdx + 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="del"]').onclick = () => { proj.watchLinks.splice(wIdx, 1); markDirty(); renderEditor(); };
+          watchList.appendChild(row);
+        });
+        watchCard.appendChild(watchList);
+
+        const watchAddBar = document.createElement('div');
+        watchAddBar.className = 'add-block-bar';
+        ['BILIBILI', 'YOUTUBE', 'MAFF', 'VIMEO', '自定义'].forEach((plat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn btn-sm'; btn.textContent = `+ ${plat}`;
+          btn.onclick = () => {
+            const label = plat === '自定义' ? '' : plat;
+            proj.watchLinks.push({ name: { zh: label, en: label }, url: '' });
+            markDirty(); renderEditor();
+          };
+          watchAddBar.appendChild(btn);
+        });
+        watchCard.appendChild(watchAddBar);
+        editorEl.appendChild(watchCard);
+
+        // CARD 2.5: PRESS & EXTERNAL LINKS
+        const pressCard = document.createElement('section');
+        pressCard.className = 'card';
+        proj.press = proj.press || [];
+        pressCard.innerHTML = `
+          <div class="card-head">
+            <div class="card-title">媒体报道 / 展览档案与外链 · PRESS &amp; ARCHIVE <span class="tag">${proj.press.length} 条</span></div>
+            <span class="field-hint">支持媒体专访、展览档案、原片外链；留空则前台自动隐藏</span>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>自定义中文栏目标题（留空默认：媒体报道）</label><input id="f-pl-zh" placeholder="如：展览档案 / 媒体报道" value="${esc(proj.pressLabel?.zh || '')}" /></div>
+            <div class="field"><label>Custom EN Label (Default: PRESS COVERAGE)</label><input id="f-pl-en" placeholder="e.g. EXHIBITION ARCHIVE" value="${esc(proj.pressLabel?.en || '')}" /></div>
+          </div>
+        `;
+        pressCard.querySelector('#f-pl-zh').oninput = (e) => {
+          proj.pressLabel = proj.pressLabel || { zh: '', en: '' };
+          proj.pressLabel.zh = e.target.value;
+          markDirty();
+        };
+        pressCard.querySelector('#f-pl-en').oninput = (e) => {
+          proj.pressLabel = proj.pressLabel || { zh: '', en: '' };
+          proj.pressLabel.en = e.target.value;
+          markDirty();
+        };
+        const pressList = document.createElement('div');
+        pressList.className = 'credits-list';
+        proj.press.forEach((pr, pIdx) => {
+          const row = document.createElement('div');
+          row.className = 'press-row';
+          row.innerHTML = `
+            <input data-k="nZh" placeholder="中文媒体/标题（如 第一财经周刊）" value="${esc(pr.name?.zh || '')}" />
+            <input data-k="nEn" placeholder="EN Title (e.g. CBNWeekly)" value="${esc(pr.name?.en || '')}" />
+            <input data-k="url" placeholder="https://..." value="${esc(pr.url || '')}" />
+            <div class="credit-row__ops">
+              <button type="button" class="btn btn-xs" data-act="up" ${pIdx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn btn-xs" data-act="dn" ${pIdx === proj.press.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn btn-xs btn-danger" data-act="del">删</button>
+            </div>
+          `;
+          row.querySelector('[data-k="nZh"]').oninput = (e) => { pr.name = pr.name || {}; pr.name.zh = e.target.value; markDirty(); };
+          row.querySelector('[data-k="nEn"]').oninput = (e) => { pr.name = pr.name || {}; pr.name.en = e.target.value; markDirty(); };
+          row.querySelector('[data-k="url"]').oninput = (e) => { pr.url = e.target.value.trim(); markDirty(); };
+          row.querySelector('[data-act="up"]').onclick = () => { [proj.press[pIdx - 1], proj.press[pIdx]] = [proj.press[pIdx], proj.press[pIdx - 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="dn"]').onclick = () => { [proj.press[pIdx + 1], proj.press[pIdx]] = [proj.press[pIdx], proj.press[pIdx + 1]]; markDirty(); renderEditor(); };
+          row.querySelector('[data-act="del"]').onclick = () => { proj.press.splice(pIdx, 1); markDirty(); renderEditor(); };
+          pressList.appendChild(row);
+        });
+        pressCard.appendChild(pressList);
+
+        const pressAddBar = document.createElement('div');
+        pressAddBar.className = 'add-block-bar';
+        const addPressBtn = document.createElement('button');
+        addPressBtn.type = 'button'; addPressBtn.className = 'btn btn-sm'; addPressBtn.textContent = '+ 添加媒体报道 / 外链';
+        addPressBtn.onclick = () => {
+          proj.press.push({ name: { zh: '', en: '' }, url: '' });
+          markDirty(); renderEditor();
+        };
+        const pasteMdBtn = document.createElement('button');
+        pasteMdBtn.type = 'button'; pasteMdBtn.className = 'btn btn-sm'; pasteMdBtn.textContent = '+ 批量粘贴 Markdown 链接';
+        pasteMdBtn.onclick = () => {
+          const raw = prompt('粘贴包含 [名称](https://...) 的文本（可一次多条，自动清理 utm 追踪参数）：');
+          if (!raw) return;
+          const matches = Array.from(raw.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g));
+          if (!matches.length) return alert('未识别到 [名称](https://...) 格式的链接');
+          matches.forEach((m) => {
+            const label = m[1].trim();
+            proj.press.push({ name: { zh: label, en: label }, url: cleanPressUrl(m[2]) });
+          });
+          markDirty();
+          showToast(`已导入 ${matches.length} 条外链 ✓`);
+          renderEditor();
+        };
+        pressAddBar.append(addPressBtn, pasteMdBtn);
+        pressCard.appendChild(pressAddBar);
+        editorEl.appendChild(pressCard);
+
+        // CARD 2.6: RELATED WORKS CROSS-LINK
+        const relCard = document.createElement('section');
+        relCard.className = 'card';
+        proj.relatedIds = Array.isArray(proj.relatedIds) ? proj.relatedIds : [];
+        relCard.innerHTML = `
+          <div class="card-head">
+            <div class="card-title">关联作品 · RELATED WORKS <span class="tag">${proj.relatedIds.length} 部</span></div>
+            <span class="field-hint">勾选同艺人/同系列作品，在前台底部生成站内直达跳转卡片</span>
+          </div>
+        `;
+        const relBar = document.createElement('div');
+        relBar.className = 'add-block-bar';
+        projects.forEach((other) => {
+          if (other.id === proj.id) return;
+          const lbl = document.createElement('label');
+          lbl.className = 'check-chip';
+          lbl.style.padding = '6px 11px';
+          const checked = proj.relatedIds.includes(other.id);
+          lbl.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''} /><span>${esc(other.zh || other.en)}${other.year ? ' (' + other.year + ')' : ''}</span>`;
+          lbl.querySelector('input').onchange = (e) => {
+            if (e.target.checked) {
+              if (!proj.relatedIds.includes(other.id)) proj.relatedIds.push(other.id);
+            } else {
+              proj.relatedIds = proj.relatedIds.filter((id) => id !== other.id);
+            }
+            markDirty();
+            relCard.querySelector('.tag').textContent = `${proj.relatedIds.length} 部`;
+          };
+          relBar.appendChild(lbl);
+        });
+        relCard.appendChild(relBar);
+        editorEl.appendChild(relCard);
+
+        // CARD 3: MODULAR EDITORIAL BLOCKS
+        const blocksCard = document.createElement('section');
+        blocksCard.className = 'card';
+        proj.blocks = proj.blocks || [];
+        blocksCard.innerHTML = `
+          <div class="card-head">
+            <div class="card-title">导演剪辑积木排版 · MODULAR EDITORIAL BLOCKS <span class="tag">${proj.blocks.length} 个模块</span></div>
+          </div>
+        `;
+        const blocksList = document.createElement('div');
+        blocksList.className = 'blocks-list';
+        proj.blocks.forEach((b, idx) => blocksList.appendChild(renderBlockEditor(b, idx, proj)));
+        blocksCard.appendChild(blocksList);
+
+        const addBar = document.createElement('div');
+        addBar.className = 'add-block-bar';
+        const blockTemplates = [
+          { label: '+ 通栏大图', factory: () => ({ type: 'image-full', aspect: 1.778, caption: { zh: '', en: '' } }) },
+          { label: '+ 对称并排图 (2–3栏)', factory: () => ({ type: 'image-pair', items: [{ aspect: 1.778, caption: { zh: '', en: '' } }, { aspect: 1.778, caption: { zh: '', en: '' } }] }) },
+          { label: '+ 杂志错落分栏', factory: () => ({ type: 'image-asymmetric', ratio: '70-30', items: [{ aspect: 1.778, caption: { zh: '', en: '' } }, { aspect: 1.333, caption: { zh: '', en: '' } }] }) },
+          { label: '+ 单帧矩阵', factory: () => ({ type: 'contact-sheet', index: '', heading: { zh: '单帧', en: 'STILLS' }, columns: 4, aspect: 1.778, collapseAfter: 16, frames: [] }) },
+          { label: '+ 影院视频 / 外链', factory: () => ({ type: 'video', url: '', aspect: 1.778, caption: { zh: '导演剪辑版正片', en: "DIRECTOR'S CUT" } }) },
+          { label: '+ Demo 对比', factory: () => ({ type: 'compare', index: 'DEMO COMPARISON', heading: { zh: '前期预演 vs 最终成片', en: 'Pre-Viz vs Final Cut' }, aspect: 1.778, defaultMode: 'wipe', left: { label: { zh: '前期 / 母带', en: 'BEFORE / MASTER' } }, right: { label: { zh: '成片 / 现场', en: 'FINAL / LIVE' } } }) },
+          { label: '+ 章节正文', factory: () => ({ type: 'chapter', index: '01 / CONCEPT', heading: { zh: '创作阐述', en: 'Concept' }, columns: [{ zh: '', en: '' }] }) },
+          { label: '+ 宣言大字', factory: () => ({ type: 'statement', text: { zh: '', en: '' } }) },
+          { label: '+ 粘性图文分栏', factory: () => ({ type: 'sticky-split', index: '01 / EDITORIAL NOTE', heading: { zh: '章节标题', en: 'Editorial Heading' }, body: { zh: '', en: '' }, specs: [], images: [{ aspect: 1.778, caption: { zh: '', en: '' } }] }) },
+          { label: '+ 制作流程管线', factory: () => ({ type: 'workflow', index: 'PRODUCTION WORKFLOW', heading: { zh: '制作流程', en: 'Production Workflow' }, steps: [{ num: '01', title: { zh: '前期预演', en: 'Previsualisation' }, desc: { zh: '', en: '' } }, { num: '02', title: { zh: '实景拍摄', en: 'On-set Production' }, desc: { zh: '', en: '' } }] }) },
+          { label: '+ 原声专辑 OST', factory: () => ({ type: 'soundtrack', index: '03 / THE SOUND OF A WORLD', heading: { zh: '影视原声专辑', en: 'Original Soundtrack' }, albumTitle: { zh: '', en: '' }, subtitle: { zh: 'OST · ORIGINAL SOUNDTRACK', en: 'OST · ORIGINAL SOUNDTRACK' }, spotifyUrl: '', tags: [], tracks: [] }) }
+        ];
+        blockTemplates.forEach((tpl) => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'btn btn-sm'; btn.textContent = tpl.label;
+          btn.onclick = () => {
+            proj.blocks.push(tpl.factory());
+            markDirty(); renderSidebar(); renderEditor();
+          };
+          addBar.appendChild(btn);
+        });
+        blocksCard.appendChild(addBar);
+        editorEl.appendChild(blocksCard);
+      }
+
+      newProjBtn.onclick = () => {
+        const num = projects.length + 1;
+        projects.unshift({
+          id: `archive-${num}`,
+          en: `UNTITLED ARCHIVE ${String(num).padStart(2, '0')}`,
+          zh: `新作品档案 ${String(num).padStart(2, '0')}`,
+          year: 2026,
+          cat: 'film',
+          catLabel: { en: 'COMMERCIAL FILM', zh: '商业广告' },
+          badge: { en: 'SELECTED ARCHIVE', zh: '精选档案' },
+          hidden: false,
+          roles: { en: ['Director'], zh: ['导演'] },
+          formatSpec: { en: '', zh: '' },
+          canvasTheme: 'dark',
+          aspect: 1.778,
+          art: 'lasers',
+          desc: { en: '', zh: '' },
+          credits: [
+            { label: { en: 'CLIENT', zh: '客户' }, value: { en: '', zh: '' } },
+            { label: { en: 'CATEGORY', zh: '类别' }, value: { en: 'Commercial Film', zh: '商业广告' } },
+            { label: { en: 'ROLE', zh: '担任职责' }, value: { en: 'Director', zh: '导演' } },
+            { label: { en: 'YEAR', zh: '年份' }, value: { en: '2026', zh: '2026' } }
+          ],
+          recognition: { en: '', zh: '' },
+          blocks: [
+            { type: 'image-full', aspect: 1.778, caption: { zh: '', en: '' } }
+          ]
+        });
+        selectedIdx = 0;
+        markDirty(); renderSidebar(); renderEditor();
+      };
+
+      async function saveAndPublish() {
+        saveBtn.textContent = '正在发布并构建...';
+        saveBtn.disabled = true;
+        try {
+          const res = await fetch('/api/projects', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ projects })
+          });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || '保存失败');
+          dirty = false;
+          statusPill.textContent = `已同步 ${data.count} 个作品 ✓`;
+          statusPill.className = 'status-pill is-saved';
+          showToast('已保存并自动重建网站，刷新前台即可生效 ✓');
+        } catch (err) {
+          alert('保存失败: ' + err.message);
+        } finally {
+          saveBtn.textContent = '保存并发布 (⌘S)';
+          saveBtn.disabled = false;
+        }
+      }
+
+      saveBtn.onclick = saveAndPublish;
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveAndPublish();
+        } else if (e.key === 'Escape' && mediaModal.classList.contains('is-open')) {
+          closeMediaLibrary();
+        }
+      });
+
+      async function boot() {
+        const res = await fetch('/api/projects');
+        const data = await res.json();
+        if (data.ok) {
+          projects = data.projects;
+          webpAvailable = !!data.webpAvailable;
+          if (!webpAvailable) webpOptWrap.style.display = 'none';
+          renderSidebar();
+          renderEditor();
+        }
+      }
+      boot();
+    })();
+  </script>
+</body>
+</html>

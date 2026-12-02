@@ -1,0 +1,76 @@
+{
+  "id": "replace-with-your-project-slug",
+  "en": "PROJECT TITLE",
+  "zh": "作品中文标题",
+  "year": 2026,
+  "cat": "film",
+  "catLabel": { "en": "COMMERCIAL FILM", "zh": "商业广告" },
+  "badge": { "en": "SELECTED ARCHIVE", "zh": "精选档案" },
+  "hidden": false,
+  "roles": {
+    "en": ["Director", "Screenwriter", "Editor"],
+    "zh": ["导演", "编剧", "剪辑"]
+  },
+  "formatSpec": {
+    "en": "",
+    "zh": ""
+  },
+  "canvasTheme": "dark",
+  "aspect": 1.778,
+  "coverUrl": "media/your-project/cover.webp",
+  "desc": {
+    "en": "First paragraph introducing the work.\n\nSecond paragraph sharing the thematic attitude.",
+    "zh": "第一段介绍作品核心内容与风格。\n\n第二段点出创作态度或主题。"
+  },
+  "credits": [
+    { "label": { "en": "CLIENT", "zh": "客户" }, "value": { "en": "Brand / Artist", "zh": "品牌 / 艺人" } },
+    { "label": { "en": "CATEGORY", "zh": "类别" }, "value": { "en": "Commercial Film", "zh": "商业广告" } },
+    { "label": { "en": "ROLE", "zh": "担任职责" }, "value": { "en": "Director / Editor", "zh": "导演 / 剪辑" } },
+    { "label": { "en": "YEAR", "zh": "年份" }, "value": { "en": "2026", "zh": "2026" } }
+  ],
+  "awards": [
+    {
+      "year": "2018",
+      "festival": { "en": "China Commercial Film Golden Lion Awards", "zh": "中国广告影片金狮奖" },
+      "honor": { "en": "Best Viral Video", "zh": "最佳病毒视频" },
+      "tier": { "en": "BEST VIRAL VIDEO — WINNER", "zh": "BEST VIRAL VIDEO — WINNER" }
+    }
+  ],
+  "metrics": [
+    { "value": "10M+", "label": { "en": "3-Day Views", "zh": "上线三天播放量" } }
+  ],
+  "recognition": {
+    "en": "Awards, view counts, press features, or industry impact (leave empty to hide).",
+    "zh": "传播数据、获奖记录、媒体盘点或行业影响力（留空则自动隐藏此区块）。"
+  },
+  "press": [
+    { "name": { "en": "Press Outlet", "zh": "媒体名称" }, "url": "https://example.com/article" }
+  ],
+  "blocks": [
+    {
+      "type": "image-full",
+      "url": "media/your-project/hero.webp",
+      "aspect": 1.778,
+      "caption": { "en": "STILL 01 — DESCRIPTION", "zh": "剧照 01 — 说明" }
+    },
+    {
+      "type": "video",
+      "url": "media/your-film.mp4",
+      "posterUrl": "media/your-poster.webp",
+      "aspect": 1.778,
+      "caption": { "en": "DIRECTOR'S CUT (supports MP4 or Vimeo/YouTube/Bilibili URL)", "zh": "导演剪辑版（支持本地 MP4 或 Vimeo/YouTube/B站链接）" }
+    },
+    {
+      "type": "contact-sheet",
+      "index": "ARCHIVE / CONTACT SHEET",
+      "heading": { "en": "Selected Film Stills", "zh": "精选电影静帧墙" },
+      "columns": 4,
+      "aspect": 1.778,
+      "collapseAfter": 16,
+      "frames": [
+        { "url": "media/your-project/frame-01.webp", "tc": "", "label": { "en": "01", "zh": "01" } },
+        { "url": "media/your-project/frame-02.webp", "tc": "", "label": { "en": "02", "zh": "02" } }
+      ]
+    }
+  ]
+}
