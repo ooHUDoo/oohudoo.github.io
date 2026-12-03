@@ -6376,9 +6376,386 @@
     }
   },
   {
+    "id": "music-pie-2023",
+    "en": "CHINA NEW MUSIC RANKING AWARDS CEREMONY 2023",
+    "zh": "中国新音乐排行榜颁奖盛典 2023",
+    "year": 2023,
+    "cat": "exp",
+    "catLabel": {
+      "en": "MOTION IDENTITY / STAGE VISUALS",
+      "zh": "动态视觉识别 / 舞台视觉"
+    },
+    "roles": {
+      "en": [
+        "Opening Countdown Film",
+        "Awards Motion Identity",
+        "Sound Design",
+        "Music Arrangement",
+        "Vocals & Voiceover"
+      ],
+      "zh": [
+        "开场倒计时影像",
+        "颁奖动态视觉包装",
+        "声音设计",
+        "音乐编曲",
+        "演唱 / 配音"
+      ]
+    },
+    "formatSpec": {
+      "en": "2023 HANGZHOU INTL MUSIC INDUSTRY EXPO · INAUGURAL AWARDS · 7.6:1 & 3.5:1",
+      "zh": "2023 杭州国际音乐产业博览会 · 首届中国新音乐排行榜颁奖盛典 · 7.6:1 & 3.5:1"
+    },
+    "canvasTheme": "dark",
+    "aspect": 1.746,
+    "art": "stage",
+    "coverUrl": "media/music-pie-2023/Clipboard---2026-12-02-03.56.31.webp",
+    "desc": {
+      "zh": "为2023杭州国际音乐产业博览会及首届中国新音乐排行榜颁奖盛典创作开场倒计时影像与动态颁奖视觉包装。\n\n开场倒计时「Fragmented Images」以吉祥物「潮潮」为素材，将 7.6:1 超宽巨幕拆解为最小视觉单元，让独立动画在网格重排中拼合出完整角色、倒计时数字与纵深空间，并由我完成原创音乐编曲及潮潮倒计时配音演唱；颁奖动态视觉「Luminous Forms」则以蓝色霓虹玻璃三维演绎盛典标识，结合数字音乐播放器图形语言，延伸至动态主KV、奖项揭晓与获奖者影像包装。",
+      "en": "Opening countdown film, sound design, music arrangement, and dynamic awards motion identity created for the 2023 Hangzhou International Music Industry Expo and the inaugural China New Music Ranking Awards Ceremony.\n\n“Fragmented Images” breaks the 7.6:1 ultra-wide stage into minimal modular cells animated around mascot Chaochao — where scale determines completeness before the flat grid opens into three-dimensional depth, driven by an original countdown arrangement and Chaochao voiceover. “Luminous Forms” renders the ceremony emblem in translucent blue neon glass paired with digital music-player graphics across the dynamic key visual, category reveals, and winner showcases."
+    },
+    "credits": [
+      {
+        "label": {
+          "zh": "活动与盛典",
+          "en": "EVENT"
+        },
+        "value": {
+          "zh": "2023 杭州国际音乐产业博览会 · 首届中国新音乐排行榜颁奖盛典",
+          "en": "2023 Hangzhou Intl Music Industry Expo · Inaugural China New Music Awards"
+        }
+      },
+      {
+        "label": {
+          "zh": "年份",
+          "en": "YEAR"
+        },
+        "value": {
+          "zh": "2023（12.14–16）",
+          "en": "2023 (Dec 14–16)"
+        }
+      },
+      {
+        "label": {
+          "zh": "类型",
+          "en": "CATEGORY"
+        },
+        "value": {
+          "zh": "Motion Identity / Stage Visuals",
+          "en": "Motion Identity / Stage Visuals"
+        }
+      },
+      {
+        "label": {
+          "zh": "制作范围",
+          "en": "SCOPE OF WORK"
+        },
+        "value": {
+          "zh": "开场倒计时影像 / 颁奖动态视觉包装 / 声音设计 / 开场倒计时音乐编曲、演唱",
+          "en": "Countdown Film / Awards Motion Package / Sound Design / Music Arrangement & Vocals"
+        }
+      },
+      {
+        "label": {
+          "zh": "地点",
+          "en": "LOCATION"
+        },
+        "value": {
+          "zh": "杭州国际博览中心",
+          "en": "Hangzhou International Expo Center"
+        }
+      },
+      {
+        "label": {
+          "zh": "视觉命题",
+          "en": "CONCEPTS"
+        },
+        "value": {
+          "zh": "Fragmented Images（超宽网格拼合）/ Luminous Forms（蓝色霓虹玻璃）",
+          "en": "Fragmented Images (Modular Grid) / Luminous Forms (Blue Neon Glass)"
+        }
+      }
+    ],
+    "exhibitionsLabel": {
+      "zh": "两大视觉单元 · SCOPE OF WORK",
+      "en": "SCOPE OF WORK"
+    },
+    "exhibitions": [
+      {
+        "date": "01",
+        "title": {
+          "zh": "Fragmented Images / 开场倒计时",
+          "en": "Fragmented Images / Opening Countdown"
+        },
+        "venue": {
+          "zh": "吉祥物「潮潮」超宽网格单元拆解与纵深空间展开 · 含原创音乐编曲及潮潮倒计时配音演唱",
+          "en": "Modular 7.6:1 grid animation of mascot Chaochao opening into 3D space · Original score & vocals"
+        },
+        "city": {
+          "zh": "7.6:1 COUNTDOWN",
+          "en": "7.6:1 COUNTDOWN"
+        }
+      },
+      {
+        "date": "02",
+        "title": {
+          "zh": "Luminous Forms / 颁奖动态视觉",
+          "en": "Luminous Forms / Awards Motion Identity"
+        },
+        "venue": {
+          "zh": "蓝色霓虹玻璃三维盛典标识 · 数字音乐播放器图形语言延伸至主KV、奖项揭晓与获奖者影像",
+          "en": "Translucent blue neon glass 3D emblem & digital player UI across KV, reveals & winner reels"
+        },
+        "city": {
+          "zh": "3.5:1 & 2.3:1 ID",
+          "en": "3.5:1 & 2.3:1 ID"
+        }
+      }
+    ],
+    "blocks": [
+      {
+        "type": "image-full",
+        "url": "media/music-pie-2023/live-01-arena-full.webp",
+        "aspect": 1.778,
+        "caption": {
+          "zh": "FRAGMENTED IMAGES LIVE · 2023 首届中国新音乐排行榜颁奖盛典满座现场全景",
+          "en": "FRAGMENTED IMAGES LIVE · FULL-HOUSE ARENA STAGE · HANGZHOU INTL EXPO CENTER"
+        }
+      },
+      {
+        "type": "statement",
+        "text": {
+          "zh": "同一个角色可以同时存在于多个画框之中，图像的完整性取决于观看的尺度。",
+          "en": "THE SAME CHARACTER EXISTS ACROSS MULTIPLE FRAMES AT ONCE — COMPLETENESS DEPENDS ON THE SCALE OF VIEWING."
+        }
+      },
+      {
+        "type": "chapter",
+        "index": "01 / FRAGMENTED IMAGES · OPENING COUNTDOWN",
+        "heading": {
+          "zh": "Fragmented Images / 开场倒计时",
+          "en": "Fragmented Images / Opening Countdown"
+        },
+        "columns": [
+          {
+            "zh": "以吉祥物「潮潮」为创作素材，将超宽屏幕拆解为最小的视觉单元，在每个单元中置入独立的动画。通过网格的重新排列，局部影像逐渐拼合出完整的角色、数字与信息流。",
+            "en": "Using mascot “Chaochao” as visual raw material, the 7.6:1 ultra-wide canvas is subdivided into minimal modular cells, each running an independent micro-animation. Through shifting grid permutations, fragments coalesce into complete characters, countdown numerals, and streams of typography."
+          },
+          {
+            "zh": "同一个角色可以同时存在于多个画框之中，图像的完整性取决于观看的尺度。随着动画推进，平面的网格向纵深空间展开。\n\n开场倒计时的音乐编曲亦由我完成，并亲自为吉祥物「潮潮」录制倒计时配音。",
+            "en": "The same figure inhabits dozens of frames simultaneously — whether the audience sees shards or a unified portrait depends entirely on viewing scale. As the countdown builds, the flat matrix unfolds into receding architectural depth.\n\nOriginal countdown music arrangement and Chaochao voiceover/vocals performed in-house."
+          }
+        ]
+      },
+      {
+        "type": "video",
+        "url": "media/music-pie-2023/film-01-countdown-76x1.mp4",
+        "posterUrl": "media/music-pie-2023/cd-03-grid-08.webp",
+        "aspect": 7.632,
+        "caption": {
+          "zh": "01A ULTRA-WIDE COUNTDOWN · 7.6:1 超宽巨幕开场倒计时母带全长版（含原创音乐编曲及潮潮配音 · 01:30）",
+          "en": "01A ULTRA-WIDE COUNTDOWN · 7.6:1 MASTER FILM (ORIGINAL ARRANGEMENT & CHAOCHAO VOCALS · 01:30)"
+        }
+      },
+      {
+        "type": "image-full",
+        "url": "media/music-pie-2023/cd-01-grid-10.webp",
+        "aspect": 7.633,
+        "caption": {
+          "zh": "10 · MODULAR PIXEL GRID — 最小视觉单元拼合巨幅倒计时数字",
+          "en": "10 · MODULAR PIXEL GRID — COUNTDOWN NUMERALS ASSEMBLED FROM CELLS"
+        }
+      },
+      {
+        "type": "image-full",
+        "url": "media/music-pie-2023/cd-04-grid-07.webp",
+        "aspect": 7.633,
+        "caption": {
+          "zh": "07 · MULTIPLICITY — 网格矩阵中同时运转的多重「潮潮」动画单元",
+          "en": "07 · MULTIPLICITY — SIMULTANEOUS CHAOCHAO MICRO-ANIMATIONS ACROSS THE GRID"
+        }
+      },
+      {
+        "type": "image-full",
+        "url": "media/music-pie-2023/cd-05-fragmented-head.webp",
+        "aspect": 7.633,
+        "caption": {
+          "zh": "SCALE OF VIEWING — 跨画框解构与局部拼合的角色特写",
+          "en": "SCALE OF VIEWING — FRAGMENTED CHARACTER CLOSE-UP ACROSS MODULAR SLICES"
+        }
+      },
+      {
+        "type": "image-full",
+        "url": "media/music-pie-2023/cd-06-depth-tunnel.webp",
+        "aspect": 7.633,
+        "caption": {
+          "zh": "SPATIAL UNFOLDING — 平面网格向三维纵深隧道展开",
+          "en": "SPATIAL UNFOLDING — FLAT MATRIX EXPANDING INTO RECEDING 3D CORRIDORS"
+        }
+      },
+      {
+        "type": "image-full",
+        "url": "media/music-pie-2023/cd-07-hyperspace-launch.webp",
+        "aspect": 7.633,
+        "caption": {
+          "zh": "LAUNCH — 空间光束爆发与盛典开场瞬间",
+          "en": "LAUNCH — RADIANT LIGHT-SPEED BURST IGNITING THE CEREMONY"
+        }
+      },
+      {
+        "type": "video",
+        "url": "media/music-pie-2023/film-02-stage-previs.mp4",
+        "posterUrl": "media/music-pie-2023/poster-02-stage-previs.webp",
+        "aspect": 1.778,
+        "caption": {
+          "zh": "01B STAGE PRE-VIS · 折角多屏舞台三维效果预览（验证网格在实体空间中的透视拼合 · 01:30）",
+          "en": "01B STAGE PRE-VIS · 3D FOLDED MULTI-SCREEN PERSPECTIVE SIMULATION (01:30)"
+        }
+      },
+      {
+        "type": "statement",
+        "text": {
+          "zh": "光的扩散与材质的通透感，让人联想到声音在空间中的传播。",
+          "en": "THE DIFFUSION OF LIGHT AND TRANSLUCENCY OF GLASS ECHO SOUND PROPAGATING THROUGH SPACE."
+        }
+      },
+      {
+        "type": "chapter",
+        "index": "02 / LUMINOUS FORMS · AWARDS MOTION IDENTITY",
+        "heading": {
+          "zh": "Luminous Forms / 颁奖动态视觉",
+          "en": "Luminous Forms / Awards Motion Identity"
+        },
+        "columns": [
+          {
+            "zh": "以蓝色霓虹玻璃为核心材质，对盛典 Logo 进行三维演绎。\n\n半透明的物体随光线与视角不断改变自身的轮廓，光的扩散与材质的通透感，让人联想到声音在空间中的传播。",
+            "en": "Centered on translucent blue neon glass, the ceremony emblem is reimagined as a luminous three-dimensional form.\n\nIts semi-transparent contours shift continuously with light and angle — evoking the atmospheric diffusion of sound waves traveling through space."
+          },
+          {
+            "zh": "结合数字音乐播放器的图形语言，将这一视觉概念延伸至动态主KV、奖项揭晓及获奖者影像包装，在 3.5:1 舞台主屏与 2.3:1 播控 PGM 画面之间建立统一而通透的视觉秩序。",
+            "en": "Paired with clean digital music-player graphics and sound design, the luminous glass language extends seamlessly across the 3.5:1 main stage dynamic KV, 2.3:1 broadcast PGM screens, category reveals, and winner showcases."
+          }
+        ]
+      },
+      {
+        "type": "image-full",
+        "url": "media/music-pie-2023/loop-01-luminous-kv.mp4",
+        "posterUrl": "media/music-pie-2023/awards-02-main-glass.webp",
+        "aspect": 3.455,
+        "caption": {
+          "zh": "02A · MAIN STAGE DYNAMIC KV — 3.5:1 蓝色霓虹玻璃动态主视觉循环",
+          "en": "02A · MAIN STAGE DYNAMIC KV — 3.5:1 BLUE NEON GLASS MOTION LOOP"
+        }
+      },
+      {
+        "type": "video",
+        "url": "media/music-pie-2023/film-03-awards-band.mp4",
+        "posterUrl": "media/music-pie-2023/awards-04-player-ui.webp",
+        "aspect": 2.3,
+        "caption": {
+          "zh": "02B AWARDS MOTION PACKAGE · 奖项揭晓与获奖者影像包装示例 — 最受欢迎乐队 · 回春丹（含声音设计 · 00:13）",
+          "en": "02B AWARDS MOTION PACKAGE · CATEGORY REVEAL & WINNER REEL — BEST FAVORITE BAND (WITH SOUND DESIGN · 00:13)"
+        }
+      },
+      {
+        "type": "image-pair",
+        "items": [
+          {
+            "url": "media/music-pie-2023/awards-04-player-ui.webp",
+            "aspect": 2.3,
+            "caption": {
+              "zh": "02C · DIGITAL PLAYER UI — 声波刻度与蓝色霓虹玻璃奖项揭晓",
+              "en": "02C · DIGITAL PLAYER UI — WAVEFORM GRAPHICS & GLASS CATEGORY REVEAL"
+            }
+          },
+          {
+            "url": "media/music-pie-2023/awards-05-winner-band.webp",
+            "aspect": 2.3,
+            "caption": {
+              "zh": "02D · WINNER SHOWCASE — 获奖者影像包装（最受欢迎乐队 · 回春丹）",
+              "en": "02D · WINNER SHOWCASE — RECIPIENT BROADCAST FRAME (HUICHUNDAN)"
+            }
+          }
+        ]
+      },
+      {
+        "type": "image-full",
+        "url": "media/music-pie-2023/loop-02-awards-pgm.mp4",
+        "posterUrl": "media/music-pie-2023/awards-01-pgm-glass.webp",
+        "aspect": 2.3,
+        "caption": {
+          "zh": "02E · BROADCAST PGM KV — 2.3:1 蓝紫折射玻璃盛典动态识别循环",
+          "en": "02E · BROADCAST PGM KV — 2.3:1 LUMINOUS GLASS IDENTITY LOOP"
+        }
+      },
+      {
+        "type": "image-full",
+        "url": "media/music-pie-2023/loop-03-expo-center.mp4",
+        "posterUrl": "media/music-pie-2023/awards-03-center-chaochao.webp",
+        "aspect": 3.455,
+        "caption": {
+          "zh": "02F · EXPO CENTER SCREEN — 2023 杭州国际音乐产业博览会中屏动态循环",
+          "en": "02F · EXPO CENTER SCREEN — 2023 HANGZHOU INTL MUSIC EXPO CENTER LOOP"
+        }
+      },
+      {
+        "type": "image-full",
+        "url": "media/music-pie-2023/live-02-expo-sculpture.webp",
+        "aspect": 1.627,
+        "caption": {
+          "zh": "02G · EXPO VENUE — 杭州国际博览中心现场实体装置与视觉延展（2023.12.14–16）",
+          "en": "02G · EXPO VENUE — PHYSICAL MASCOT INSTALLATION AT HANGZHOU INTL EXPO CENTER"
+        }
+      },
+      {
+        "type": "workflow",
+        "index": "03 / VISUAL & AUDIO SYSTEM",
+        "heading": {
+          "zh": "首届盛典双核心视觉体系",
+          "en": "DUAL-PILLAR INAUGURAL IDENTITY"
+        },
+        "steps": [
+          {
+            "num": "01",
+            "title": {
+              "zh": "Fragmented Images",
+              "en": "Fragmented Images"
+            },
+            "desc": {
+              "zh": "7.6:1 超宽网格单元拆解与空间纵深展开\n潮潮角色动画 · 原创倒计时音乐编曲 · 潮潮配音演唱",
+              "en": "7.6:1 modular grid deconstruction opening into 3D depth.\nChaochao Animation · Original Countdown Score & Vocals"
+            }
+          },
+          {
+            "num": "02",
+            "title": {
+              "zh": "Luminous Forms",
+              "en": "Luminous Forms"
+            },
+            "desc": {
+              "zh": "蓝色霓虹玻璃三维材质与数字音乐播放器 UI\n动态主KV · 奖项揭晓 · 获奖者影像 · 声音设计",
+              "en": "Translucent blue neon glass 3D emblems & digital music-player UI.\nDynamic KV · Category Reveals · Winner Reels · Sound Design"
+            }
+          }
+        ]
+      }
+    ],
+    "awards": [],
+    "metrics": [],
+    "watchLinks": [],
+    "press": [],
+    "relatedIds": [
+      "music-pie-2024",
+      "music-pie-2025"
+    ],
+    "listTitle": {
+      "en": "CHINA NEW MUSIC AWARDS 2023",
+      "zh": ""
+    }
+  },
+  {
     "id": "music-pie-2024",
-    "en": "MUSIC P.I.E. 2024 — KEY VISUAL & MOTION PACKAGE",
-    "zh": "MUSIC P.I.E. 2024 · 动态视觉包装",
+    "en": "CHINA NEW MUSIC RANKING AWARDS CEREMONY 2023",
+    "zh": "中国新音乐排行榜颁奖盛典 2024",
     "year": 2024,
     "cat": "exp",
     "catLabel": {
@@ -8757,383 +9134,6 @@
     "relatedIds": [
       "rock-chronicle-jincheng"
     ]
-  },
-  {
-    "id": "music-pie-2023",
-    "en": "CHINA NEW MUSIC RANKING AWARDS CEREMONY 2023",
-    "zh": "中国新音乐排行榜颁奖盛典 2023",
-    "year": 2023,
-    "cat": "exp",
-    "catLabel": {
-      "en": "MOTION IDENTITY / STAGE VISUALS",
-      "zh": "动态视觉识别 / 舞台视觉"
-    },
-    "roles": {
-      "en": [
-        "Opening Countdown Film",
-        "Awards Motion Identity",
-        "Sound Design",
-        "Music Arrangement",
-        "Vocals & Voiceover"
-      ],
-      "zh": [
-        "开场倒计时影像",
-        "颁奖动态视觉包装",
-        "声音设计",
-        "音乐编曲",
-        "演唱 / 配音"
-      ]
-    },
-    "formatSpec": {
-      "en": "2023 HANGZHOU INTL MUSIC INDUSTRY EXPO · INAUGURAL AWARDS · 7.6:1 & 3.5:1",
-      "zh": "2023 杭州国际音乐产业博览会 · 首届中国新音乐排行榜颁奖盛典 · 7.6:1 & 3.5:1"
-    },
-    "canvasTheme": "dark",
-    "aspect": 1.746,
-    "art": "stage",
-    "coverUrl": "media/music-pie-2023/Clipboard---2026-12-02-03.56.31.webp",
-    "desc": {
-      "zh": "为2023杭州国际音乐产业博览会及首届中国新音乐排行榜颁奖盛典创作开场倒计时影像与动态颁奖视觉包装。\n\n开场倒计时「Fragmented Images」以吉祥物「潮潮」为素材，将 7.6:1 超宽巨幕拆解为最小视觉单元，让独立动画在网格重排中拼合出完整角色、倒计时数字与纵深空间，并由我完成原创音乐编曲及潮潮倒计时配音演唱；颁奖动态视觉「Luminous Forms」则以蓝色霓虹玻璃三维演绎盛典标识，结合数字音乐播放器图形语言，延伸至动态主KV、奖项揭晓与获奖者影像包装。",
-      "en": "Opening countdown film, sound design, music arrangement, and dynamic awards motion identity created for the 2023 Hangzhou International Music Industry Expo and the inaugural China New Music Ranking Awards Ceremony.\n\n“Fragmented Images” breaks the 7.6:1 ultra-wide stage into minimal modular cells animated around mascot Chaochao — where scale determines completeness before the flat grid opens into three-dimensional depth, driven by an original countdown arrangement and Chaochao voiceover. “Luminous Forms” renders the ceremony emblem in translucent blue neon glass paired with digital music-player graphics across the dynamic key visual, category reveals, and winner showcases."
-    },
-    "credits": [
-      {
-        "label": {
-          "zh": "活动与盛典",
-          "en": "EVENT"
-        },
-        "value": {
-          "zh": "2023 杭州国际音乐产业博览会 · 首届中国新音乐排行榜颁奖盛典",
-          "en": "2023 Hangzhou Intl Music Industry Expo · Inaugural China New Music Awards"
-        }
-      },
-      {
-        "label": {
-          "zh": "年份",
-          "en": "YEAR"
-        },
-        "value": {
-          "zh": "2023（12.14–16）",
-          "en": "2023 (Dec 14–16)"
-        }
-      },
-      {
-        "label": {
-          "zh": "类型",
-          "en": "CATEGORY"
-        },
-        "value": {
-          "zh": "Motion Identity / Stage Visuals",
-          "en": "Motion Identity / Stage Visuals"
-        }
-      },
-      {
-        "label": {
-          "zh": "制作范围",
-          "en": "SCOPE OF WORK"
-        },
-        "value": {
-          "zh": "开场倒计时影像 / 颁奖动态视觉包装 / 声音设计 / 开场倒计时音乐编曲、演唱",
-          "en": "Countdown Film / Awards Motion Package / Sound Design / Music Arrangement & Vocals"
-        }
-      },
-      {
-        "label": {
-          "zh": "地点",
-          "en": "LOCATION"
-        },
-        "value": {
-          "zh": "杭州国际博览中心",
-          "en": "Hangzhou International Expo Center"
-        }
-      },
-      {
-        "label": {
-          "zh": "视觉命题",
-          "en": "CONCEPTS"
-        },
-        "value": {
-          "zh": "Fragmented Images（超宽网格拼合）/ Luminous Forms（蓝色霓虹玻璃）",
-          "en": "Fragmented Images (Modular Grid) / Luminous Forms (Blue Neon Glass)"
-        }
-      }
-    ],
-    "exhibitionsLabel": {
-      "zh": "两大视觉单元 · SCOPE OF WORK",
-      "en": "SCOPE OF WORK"
-    },
-    "exhibitions": [
-      {
-        "date": "01",
-        "title": {
-          "zh": "Fragmented Images / 开场倒计时",
-          "en": "Fragmented Images / Opening Countdown"
-        },
-        "venue": {
-          "zh": "吉祥物「潮潮」超宽网格单元拆解与纵深空间展开 · 含原创音乐编曲及潮潮倒计时配音演唱",
-          "en": "Modular 7.6:1 grid animation of mascot Chaochao opening into 3D space · Original score & vocals"
-        },
-        "city": {
-          "zh": "7.6:1 COUNTDOWN",
-          "en": "7.6:1 COUNTDOWN"
-        }
-      },
-      {
-        "date": "02",
-        "title": {
-          "zh": "Luminous Forms / 颁奖动态视觉",
-          "en": "Luminous Forms / Awards Motion Identity"
-        },
-        "venue": {
-          "zh": "蓝色霓虹玻璃三维盛典标识 · 数字音乐播放器图形语言延伸至主KV、奖项揭晓与获奖者影像",
-          "en": "Translucent blue neon glass 3D emblem & digital player UI across KV, reveals & winner reels"
-        },
-        "city": {
-          "zh": "3.5:1 & 2.3:1 ID",
-          "en": "3.5:1 & 2.3:1 ID"
-        }
-      }
-    ],
-    "blocks": [
-      {
-        "type": "image-full",
-        "url": "media/music-pie-2023/live-01-arena-full.webp",
-        "aspect": 1.778,
-        "caption": {
-          "zh": "FRAGMENTED IMAGES LIVE · 2023 首届中国新音乐排行榜颁奖盛典满座现场全景",
-          "en": "FRAGMENTED IMAGES LIVE · FULL-HOUSE ARENA STAGE · HANGZHOU INTL EXPO CENTER"
-        }
-      },
-      {
-        "type": "statement",
-        "text": {
-          "zh": "同一个角色可以同时存在于多个画框之中，图像的完整性取决于观看的尺度。",
-          "en": "THE SAME CHARACTER EXISTS ACROSS MULTIPLE FRAMES AT ONCE — COMPLETENESS DEPENDS ON THE SCALE OF VIEWING."
-        }
-      },
-      {
-        "type": "chapter",
-        "index": "01 / FRAGMENTED IMAGES · OPENING COUNTDOWN",
-        "heading": {
-          "zh": "Fragmented Images / 开场倒计时",
-          "en": "Fragmented Images / Opening Countdown"
-        },
-        "columns": [
-          {
-            "zh": "以吉祥物「潮潮」为创作素材，将超宽屏幕拆解为最小的视觉单元，在每个单元中置入独立的动画。通过网格的重新排列，局部影像逐渐拼合出完整的角色、数字与信息流。",
-            "en": "Using mascot “Chaochao” as visual raw material, the 7.6:1 ultra-wide canvas is subdivided into minimal modular cells, each running an independent micro-animation. Through shifting grid permutations, fragments coalesce into complete characters, countdown numerals, and streams of typography."
-          },
-          {
-            "zh": "同一个角色可以同时存在于多个画框之中，图像的完整性取决于观看的尺度。随着动画推进，平面的网格向纵深空间展开。\n\n开场倒计时的音乐编曲亦由我完成，并亲自为吉祥物「潮潮」录制倒计时配音。",
-            "en": "The same figure inhabits dozens of frames simultaneously — whether the audience sees shards or a unified portrait depends entirely on viewing scale. As the countdown builds, the flat matrix unfolds into receding architectural depth.\n\nOriginal countdown music arrangement and Chaochao voiceover/vocals performed in-house."
-          }
-        ]
-      },
-      {
-        "type": "video",
-        "url": "media/music-pie-2023/film-01-countdown-76x1.mp4",
-        "posterUrl": "media/music-pie-2023/cd-03-grid-08.webp",
-        "aspect": 7.632,
-        "caption": {
-          "zh": "01A ULTRA-WIDE COUNTDOWN · 7.6:1 超宽巨幕开场倒计时母带全长版（含原创音乐编曲及潮潮配音 · 01:30）",
-          "en": "01A ULTRA-WIDE COUNTDOWN · 7.6:1 MASTER FILM (ORIGINAL ARRANGEMENT & CHAOCHAO VOCALS · 01:30)"
-        }
-      },
-      {
-        "type": "image-full",
-        "url": "media/music-pie-2023/cd-01-grid-10.webp",
-        "aspect": 7.633,
-        "caption": {
-          "zh": "10 · MODULAR PIXEL GRID — 最小视觉单元拼合巨幅倒计时数字",
-          "en": "10 · MODULAR PIXEL GRID — COUNTDOWN NUMERALS ASSEMBLED FROM CELLS"
-        }
-      },
-      {
-        "type": "image-full",
-        "url": "media/music-pie-2023/cd-04-grid-07.webp",
-        "aspect": 7.633,
-        "caption": {
-          "zh": "07 · MULTIPLICITY — 网格矩阵中同时运转的多重「潮潮」动画单元",
-          "en": "07 · MULTIPLICITY — SIMULTANEOUS CHAOCHAO MICRO-ANIMATIONS ACROSS THE GRID"
-        }
-      },
-      {
-        "type": "image-full",
-        "url": "media/music-pie-2023/cd-05-fragmented-head.webp",
-        "aspect": 7.633,
-        "caption": {
-          "zh": "SCALE OF VIEWING — 跨画框解构与局部拼合的角色特写",
-          "en": "SCALE OF VIEWING — FRAGMENTED CHARACTER CLOSE-UP ACROSS MODULAR SLICES"
-        }
-      },
-      {
-        "type": "image-full",
-        "url": "media/music-pie-2023/cd-06-depth-tunnel.webp",
-        "aspect": 7.633,
-        "caption": {
-          "zh": "SPATIAL UNFOLDING — 平面网格向三维纵深隧道展开",
-          "en": "SPATIAL UNFOLDING — FLAT MATRIX EXPANDING INTO RECEDING 3D CORRIDORS"
-        }
-      },
-      {
-        "type": "image-full",
-        "url": "media/music-pie-2023/cd-07-hyperspace-launch.webp",
-        "aspect": 7.633,
-        "caption": {
-          "zh": "LAUNCH — 空间光束爆发与盛典开场瞬间",
-          "en": "LAUNCH — RADIANT LIGHT-SPEED BURST IGNITING THE CEREMONY"
-        }
-      },
-      {
-        "type": "video",
-        "url": "media/music-pie-2023/film-02-stage-previs.mp4",
-        "posterUrl": "media/music-pie-2023/poster-02-stage-previs.webp",
-        "aspect": 1.778,
-        "caption": {
-          "zh": "01B STAGE PRE-VIS · 折角多屏舞台三维效果预览（验证网格在实体空间中的透视拼合 · 01:30）",
-          "en": "01B STAGE PRE-VIS · 3D FOLDED MULTI-SCREEN PERSPECTIVE SIMULATION (01:30)"
-        }
-      },
-      {
-        "type": "statement",
-        "text": {
-          "zh": "光的扩散与材质的通透感，让人联想到声音在空间中的传播。",
-          "en": "THE DIFFUSION OF LIGHT AND TRANSLUCENCY OF GLASS ECHO SOUND PROPAGATING THROUGH SPACE."
-        }
-      },
-      {
-        "type": "chapter",
-        "index": "02 / LUMINOUS FORMS · AWARDS MOTION IDENTITY",
-        "heading": {
-          "zh": "Luminous Forms / 颁奖动态视觉",
-          "en": "Luminous Forms / Awards Motion Identity"
-        },
-        "columns": [
-          {
-            "zh": "以蓝色霓虹玻璃为核心材质，对盛典 Logo 进行三维演绎。\n\n半透明的物体随光线与视角不断改变自身的轮廓，光的扩散与材质的通透感，让人联想到声音在空间中的传播。",
-            "en": "Centered on translucent blue neon glass, the ceremony emblem is reimagined as a luminous three-dimensional form.\n\nIts semi-transparent contours shift continuously with light and angle — evoking the atmospheric diffusion of sound waves traveling through space."
-          },
-          {
-            "zh": "结合数字音乐播放器的图形语言，将这一视觉概念延伸至动态主KV、奖项揭晓及获奖者影像包装，在 3.5:1 舞台主屏与 2.3:1 播控 PGM 画面之间建立统一而通透的视觉秩序。",
-            "en": "Paired with clean digital music-player graphics and sound design, the luminous glass language extends seamlessly across the 3.5:1 main stage dynamic KV, 2.3:1 broadcast PGM screens, category reveals, and winner showcases."
-          }
-        ]
-      },
-      {
-        "type": "image-full",
-        "url": "media/music-pie-2023/loop-01-luminous-kv.mp4",
-        "posterUrl": "media/music-pie-2023/awards-02-main-glass.webp",
-        "aspect": 3.455,
-        "caption": {
-          "zh": "02A · MAIN STAGE DYNAMIC KV — 3.5:1 蓝色霓虹玻璃动态主视觉循环",
-          "en": "02A · MAIN STAGE DYNAMIC KV — 3.5:1 BLUE NEON GLASS MOTION LOOP"
-        }
-      },
-      {
-        "type": "video",
-        "url": "media/music-pie-2023/film-03-awards-band.mp4",
-        "posterUrl": "media/music-pie-2023/awards-04-player-ui.webp",
-        "aspect": 2.3,
-        "caption": {
-          "zh": "02B AWARDS MOTION PACKAGE · 奖项揭晓与获奖者影像包装示例 — 最受欢迎乐队 · 回春丹（含声音设计 · 00:13）",
-          "en": "02B AWARDS MOTION PACKAGE · CATEGORY REVEAL & WINNER REEL — BEST FAVORITE BAND (WITH SOUND DESIGN · 00:13)"
-        }
-      },
-      {
-        "type": "image-pair",
-        "items": [
-          {
-            "url": "media/music-pie-2023/awards-04-player-ui.webp",
-            "aspect": 2.3,
-            "caption": {
-              "zh": "02C · DIGITAL PLAYER UI — 声波刻度与蓝色霓虹玻璃奖项揭晓",
-              "en": "02C · DIGITAL PLAYER UI — WAVEFORM GRAPHICS & GLASS CATEGORY REVEAL"
-            }
-          },
-          {
-            "url": "media/music-pie-2023/awards-05-winner-band.webp",
-            "aspect": 2.3,
-            "caption": {
-              "zh": "02D · WINNER SHOWCASE — 获奖者影像包装（最受欢迎乐队 · 回春丹）",
-              "en": "02D · WINNER SHOWCASE — RECIPIENT BROADCAST FRAME (HUICHUNDAN)"
-            }
-          }
-        ]
-      },
-      {
-        "type": "image-full",
-        "url": "media/music-pie-2023/loop-02-awards-pgm.mp4",
-        "posterUrl": "media/music-pie-2023/awards-01-pgm-glass.webp",
-        "aspect": 2.3,
-        "caption": {
-          "zh": "02E · BROADCAST PGM KV — 2.3:1 蓝紫折射玻璃盛典动态识别循环",
-          "en": "02E · BROADCAST PGM KV — 2.3:1 LUMINOUS GLASS IDENTITY LOOP"
-        }
-      },
-      {
-        "type": "image-full",
-        "url": "media/music-pie-2023/loop-03-expo-center.mp4",
-        "posterUrl": "media/music-pie-2023/awards-03-center-chaochao.webp",
-        "aspect": 3.455,
-        "caption": {
-          "zh": "02F · EXPO CENTER SCREEN — 2023 杭州国际音乐产业博览会中屏动态循环",
-          "en": "02F · EXPO CENTER SCREEN — 2023 HANGZHOU INTL MUSIC EXPO CENTER LOOP"
-        }
-      },
-      {
-        "type": "image-full",
-        "url": "media/music-pie-2023/live-02-expo-sculpture.webp",
-        "aspect": 1.627,
-        "caption": {
-          "zh": "02G · EXPO VENUE — 杭州国际博览中心现场实体装置与视觉延展（2023.12.14–16）",
-          "en": "02G · EXPO VENUE — PHYSICAL MASCOT INSTALLATION AT HANGZHOU INTL EXPO CENTER"
-        }
-      },
-      {
-        "type": "workflow",
-        "index": "03 / VISUAL & AUDIO SYSTEM",
-        "heading": {
-          "zh": "首届盛典双核心视觉体系",
-          "en": "DUAL-PILLAR INAUGURAL IDENTITY"
-        },
-        "steps": [
-          {
-            "num": "01",
-            "title": {
-              "zh": "Fragmented Images",
-              "en": "Fragmented Images"
-            },
-            "desc": {
-              "zh": "7.6:1 超宽网格单元拆解与空间纵深展开\n潮潮角色动画 · 原创倒计时音乐编曲 · 潮潮配音演唱",
-              "en": "7.6:1 modular grid deconstruction opening into 3D depth.\nChaochao Animation · Original Countdown Score & Vocals"
-            }
-          },
-          {
-            "num": "02",
-            "title": {
-              "zh": "Luminous Forms",
-              "en": "Luminous Forms"
-            },
-            "desc": {
-              "zh": "蓝色霓虹玻璃三维材质与数字音乐播放器 UI\n动态主KV · 奖项揭晓 · 获奖者影像 · 声音设计",
-              "en": "Translucent blue neon glass 3D emblems & digital music-player UI.\nDynamic KV · Category Reveals · Winner Reels · Sound Design"
-            }
-          }
-        ]
-      }
-    ],
-    "awards": [],
-    "metrics": [],
-    "watchLinks": [],
-    "press": [],
-    "relatedIds": [
-      "music-pie-2024",
-      "music-pie-2025"
-    ],
-    "listTitle": {
-      "en": "CHINA NEW MUSIC AWARDS 2023",
-      "zh": ""
-    }
   },
   {
     "id": "yu-jiayun-45m2",
