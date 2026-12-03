@@ -44,10 +44,10 @@ App.Works = (() => {
     const yStaggers3 = [0, 68, 24, 38, 18, 54];
     const scales = [1.04, 0.90, 0.96, 0.92, 1.04, 0.94, 1.0, 0.88, 1.02, 0.94, 0.98, 0.91];
 
-    const baseCardW = isMobile ? W * 0.76 : isTablet ? W * 0.36 : Math.min(W * 0.245, 372);
+    const baseCardW = isMobile ? W * 0.78 : isTablet ? W * 0.36 : Math.min(W * 0.245, 372);
     const colSpacing = isMobile ? W : isTablet ? W * 0.44 : W * 0.315;
     const startX = W * 0.5 - ((cols - 1) * colSpacing) * 0.5;
-    const topPad = isMobile ? 214 : 212;
+    const topPad = isMobile ? 228 : 212;
     const rowPitch = isMobile ? baseCardW * 1.44 : baseCardW * 1.56;
 
     gridCards = items.map((proj, idx) => {
@@ -81,30 +81,50 @@ App.Works = (() => {
   }
 
   /* ---------- EXACT ANALYTICAL INVERSE-FISHEYE HIT TESTING ---------- */
-  function hitTestGrid(mouseX, mouseY) {
+  function hitTestGrid(mouseX, mouseY, slopPx = 0) {
     const s = App.state;
     if (s.route !== 'works' || s.worksMode !== 'grid' || s.loadingStage !== 'done') return -1;
+
+    const canvas = document.getElementById('gl-canvas');
+    const rect = canvas ? canvas.getBoundingClientRect() : null;
+    const rectW = rect && rect.width > 0 ? rect.width : s.width;
+    const rectH = rect && rect.height > 0 ? rect.height : s.height;
+    const localX = rect ? mouseX - rect.left : mouseX;
+    const localY = rect ? mouseY - rect.top : mouseY;
 
     const W = s.width;
     const H = s.height;
     const aspect = W / Math.max(H, 1);
 
-    const ndcX = (mouseX - W * 0.5) / (W * 0.5);
-    const ndcY = (H * 0.5 - mouseY) / (H * 0.5);
+    const ndcX = (localX - rectW * 0.5) / (rectW * 0.5);
+    const rawNdcY = (rectH * 0.5 - localY) / (rectH * 0.5);
 
     const k = s.fisheyeStrength * 1.45;
     const boost = 1.0 + 0.16 * s.fisheyeStrength;
-
-    const wdX = ndcX / boost;
-    const wdY = ndcY / boost;
     const maxR2 = aspect * aspect + 1.0;
-    const wdPhysR2 = (wdX * aspect) * (wdX * aspect) + wdY * wdY;
-    const rd2 = wdPhysR2 / maxR2;
+    const velBend = Math.max(-0.09, Math.min(0.09, s.scrollVel * 0.0014)) * (0.4 + s.fisheyeStrength * 0.6);
 
-    const denomInv = 1.0 - k * rd2;
-    if (denomInv <= 0.04) return -1;
+    // 2-step fixed-point inversion of the scroll-velocity vertical bend + spherical fisheye
+    let ndcY = rawNdcY;
+    let wdX = ndcX / boost;
+    let wdY = ndcY / boost;
+    let invScale = 1.0;
+    for (let iter = 0; iter < 2; iter++) {
+      wdX = ndcX / boost;
+      wdY = ndcY / boost;
+      const wdPhysR2 = (wdX * aspect) * (wdX * aspect) + wdY * wdY;
+      const rd2 = wdPhysR2 / maxR2;
+      const denomInv = 1.0 - k * rd2;
+      if (denomInv <= 0.04) return -1;
+      invScale = 1.0 / Math.sqrt(denomInv);
+      if (Math.abs(velBend) > 1e-5) {
+        const rn2 = rd2 / denomInv;
+        ndcY = rawNdcY + velBend * rn2;
+      } else {
+        break;
+      }
+    }
 
-    const invScale = 1.0 / Math.sqrt(denomInv);
     const velNorm = Math.min(Math.abs(s.scrollVel) * 0.014, 0.24);
     const zBoost = 1.0 + velNorm * 0.42;
 
@@ -114,6 +134,7 @@ App.Works = (() => {
     const uPxX = uNdcX * (W * 0.5) + W * 0.5;
     const uPxY = H * 0.5 - uNdcY * (H * 0.5);
 
+    // Pass 1: exact bounding box hit
     for (let i = gridCards.length - 1; i >= 0; i--) {
       const c = gridCards[i];
       const cy = c.cy - s.scrollCurrent;
@@ -126,6 +147,32 @@ App.Works = (() => {
         return i;
       }
     }
+
+    // Pass 2 (touch slop): forgiving hit padding picking nearest card center
+    if (slopPx > 0) {
+      let bestIdx = -1;
+      let bestDist2 = Infinity;
+      for (let i = gridCards.length - 1; i >= 0; i--) {
+        const c = gridCards[i];
+        const cy = c.cy - s.scrollCurrent;
+        if (
+          uPxX >= c.cx - c.w * 0.5 - slopPx &&
+          uPxX <= c.cx + c.w * 0.5 + slopPx &&
+          uPxY >= cy - c.h * 0.5 - slopPx &&
+          uPxY <= cy + c.h * 0.5 + slopPx
+        ) {
+          const dx = uPxX - c.cx;
+          const dy = uPxY - cy;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestDist2) {
+            bestDist2 = d2;
+            bestIdx = i;
+          }
+        }
+      }
+      return bestIdx;
+    }
+
     return -1;
   }
 
@@ -293,7 +340,8 @@ App.Works = (() => {
         btn.appendChild(tag);
       }
 
-      btn.addEventListener('mouseenter', () => {
+      btn.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
         if (s.route !== 'works' || s.worksMode !== 'list') return;
         const prevIdx = s.lastHoveredListIndex;
         const dir = prevIdx === -1 ? 1 : rowIdx >= prevIdx ? 1 : -1;
@@ -305,6 +353,7 @@ App.Works = (() => {
       });
 
       btn.addEventListener('click', () => {
+        if (Date.now() - (s.lastTouchTapTs || 0) < 500) return;
         if (onSelectProject) onSelectProject(proj);
       });
 
@@ -396,6 +445,15 @@ App.Works = (() => {
     return gridCards;
   }
 
+  function getListProjectByRow(rowEl) {
+    if (!rowEl) return null;
+    const idx = parseInt(rowEl.dataset.index, 10);
+    if (!Number.isNaN(idx) && listRowsData[idx]) {
+      return listRowsData[idx].project;
+    }
+    return null;
+  }
+
   return {
     init,
     buildGridLayout,
@@ -405,6 +463,7 @@ App.Works = (() => {
     updateListWavePhysics,
     setListVisible,
     dismissAllListPreviews,
-    getGridCards
+    getGridCards,
+    getListProjectByRow
   };
 })();

@@ -432,7 +432,7 @@
 
     if (isFinePointer) {
       cursorRoot.classList.add('is-visible');
-      const overUI = !!(e.target && e.target.closest && e.target.closest('a, button, input, .pdf-card, .top-bar__capsule, .optics-panel, .loading-controls, .compare-knob'));
+      const overUI = !!(e.target && e.target.closest && e.target.closest('a, button, input, .pdf-card, .top-bar__capsule, .optics-panel, .loading-controls, .compare-knob, .cinema-scrub'));
       cursorRoot.classList.toggle('is-ui-hover', overUI);
     }
 
@@ -478,8 +478,9 @@
 
   // Click on Home Swarm card OR Works Grid card opens full Director Detail Page!
   window.addEventListener('click', (e) => {
+    if (Date.now() - (s.lastTouchTapTs || 0) < 500) return;
     if (s.loadingStage !== 'done' || s.stillModalOpen || s.pdfOpen) return;
-    if (e.target.closest('.top-bar, .optics-wrap, #home-hud button, #detail-view, #info-view, #still-modal, #pdf-modal')) return;
+    if (e.target.closest('.top-bar__capsule, .optics-wrap, #home-hud button, #detail-view, #info-view, #still-modal, #pdf-modal')) return;
 
     if (s.route === 'home') {
       if (s.swarmDragMoved) {
@@ -492,7 +493,7 @@
         if (agent) openProject(agent.project);
       }
     } else if (s.route === 'works' && s.worksMode === 'grid') {
-      const hitIdx = App.Works.hitTestGrid(e.clientX, e.clientY);
+      const hitIdx = App.Works.hitTestGrid(e.clientX, e.clientY, isFinePointer ? 0 : 18);
       const cards = App.Works.getGridCards();
       if (hitIdx !== -1 && cards[hitIdx]) {
         openProject(cards[hitIdx].project);
@@ -513,22 +514,49 @@
     { passive: false }
   );
 
-  // Touch support
-  let touchStartY = 0, touchLastY = 0, touchLastX = 0, touchMoved = false;
+  // Touch support: clean tap vs scroll discrimination, native-feel flick momentum & ghost-click suppression
+  const TAP_SLOP_PX = 16;
+  const SCROLL_DEADZONE_PX = 10;
+  let touchStartX = 0, touchStartY = 0, touchLastX = 0, touchLastY = 0;
+  let touchMoved = false;
+  let touchScrollingWorks = false;
+  let touchStartTarget = null;
+  let touchVelY = 0;
+  let touchLastMoveTs = 0;
+
+  function isTouchBlockedUI(target) {
+    return !!(
+      target &&
+      target.closest &&
+      target.closest('.top-bar__capsule, .optics-wrap, #home-hud button, #detail-view, #info-view, #still-modal, #pdf-modal')
+    );
+  }
+
   window.addEventListener(
     'touchstart',
     (e) => {
-      if (e.touches.length !== 1) return;
+      if (!e.touches || e.touches.length !== 1) {
+        touchMoved = true;
+        touchScrollingWorks = false;
+        return;
+      }
       const t = e.touches[0];
+      touchStartX = touchLastX = t.clientX;
       touchStartY = touchLastY = t.clientY;
-      touchLastX = t.clientX;
+      touchStartTarget = e.target;
       touchMoved = false;
+      touchScrollingWorks = false;
+      touchVelY = 0;
+      touchLastMoveTs = performance.now();
 
       if ((s.loadingStage === 'hold' || s.loadingStage === 'loading') && !e.target.closest('button')) {
         s.isDraggingLiquid = true;
-      } else if (s.route === 'home' && s.loadingStage === 'done' && !e.target.closest('button, .top-bar, .optics-wrap')) {
+      } else if (s.route === 'home' && s.loadingStage === 'done' && !isTouchBlockedUI(e.target)) {
         s.isDraggingSwarm = true;
         s.swarmDragMoved = false;
+      } else if (s.route === 'works' && s.loadingStage === 'done' && !s.pdfOpen && !isTouchBlockedUI(e.target)) {
+        // Freeze residual scroll momentum immediately on finger-down so taps land accurately on the touched item
+        s.scrollTarget = s.scrollCurrent;
       }
     },
     { passive: true }
@@ -537,44 +565,117 @@
   window.addEventListener(
     'touchmove',
     (e) => {
-      if (e.touches.length !== 1) return;
+      if (!e.touches || e.touches.length !== 1) return;
       const t = e.touches[0];
+      const now = performance.now();
       const dx = t.clientX - touchLastX;
       const dy = t.clientY - touchLastY;
-      if (Math.hypot(t.clientX - touchLastX, t.clientY - touchStartY) > 6) touchMoved = true;
+      const totalDist = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
+
+      if (totalDist > TAP_SLOP_PX) touchMoved = true;
 
       if (s.isDraggingLiquid) {
+        if (totalDist > 6) e.preventDefault();
         s.liquidTargetYaw += dx * 0.01;
         s.liquidTargetPitch = Math.max(-1.2, Math.min(1.2, s.liquidTargetPitch + dy * 0.01));
       } else if (s.isDraggingSwarm) {
-        s.swarmDragMoved = true;
-        s.swarmTargetYaw += dx * 0.008;
-        s.swarmTargetPitch = Math.max(-0.75, Math.min(0.75, s.swarmTargetPitch + dy * 0.006));
-      } else if (!s.pdfOpen && s.route === 'works' && s.loadingStage === 'done' && !e.target.closest('input, #pdf-modal')) {
-        s.scrollTarget = Math.max(0, Math.min(s.scrollMax, s.scrollTarget - dy * 1.45));
+        if (totalDist > SCROLL_DEADZONE_PX) {
+          e.preventDefault();
+          s.swarmDragMoved = true;
+          s.swarmTargetYaw += dx * 0.008;
+          s.swarmTargetPitch = Math.max(-0.75, Math.min(0.75, s.swarmTargetPitch + dy * 0.006));
+        }
+      } else if (
+        !s.pdfOpen &&
+        s.route === 'works' &&
+        s.loadingStage === 'done' &&
+        !isTouchBlockedUI(touchStartTarget) &&
+        !(touchStartTarget && touchStartTarget.closest && touchStartTarget.closest('input'))
+      ) {
+        if (!touchScrollingWorks && totalDist > SCROLL_DEADZONE_PX) {
+          touchScrollingWorks = true;
+          touchMoved = true;
+        }
+        if (touchScrollingWorks) {
+          e.preventDefault();
+          s.scrollTarget = Math.max(0, Math.min(s.scrollMax, s.scrollTarget - dy * 1.35));
+          const dtMs = Math.max(4, now - touchLastMoveTs);
+          const instVel = dy / dtMs; // px per ms
+          touchVelY = touchVelY * 0.45 + instVel * 0.55;
+        }
       }
 
       touchLastX = t.clientX;
       touchLastY = t.clientY;
+      touchLastMoveTs = now;
     },
-    { passive: true }
+    { passive: false }
   );
 
-  window.addEventListener('touchend', (e) => {
+  window.addEventListener(
+    'touchend',
+    (e) => {
+      const wasScrollingWorks = touchScrollingWorks;
+      s.isDraggingLiquid = false;
+      s.isDraggingSwarm = false;
+      touchScrollingWorks = false;
+
+      if (wasScrollingWorks) {
+        // Apply gentle inertial flick if finger lifted while still in motion
+        if (performance.now() - touchLastMoveTs < 90 && Math.abs(touchVelY) > 0.12) {
+          s.scrollTarget = Math.max(0, Math.min(s.scrollMax, s.scrollTarget - touchVelY * 165));
+        }
+        return;
+      }
+
+      if (!touchMoved && s.loadingStage === 'done' && !s.pdfOpen && !s.stillModalOpen) {
+        if (isTouchBlockedUI(touchStartTarget) || isTouchBlockedUI(e.target)) return;
+
+        const changed = e.changedTouches && e.changedTouches[0];
+        const tapX = changed ? changed.clientX : touchLastX;
+        const tapY = changed ? changed.clientY : touchLastY;
+
+        if (s.route === 'home') {
+          let hitId = App.HomeSwarm.hitTest(tapX, tapY);
+          if (hitId === -1) hitId = App.HomeSwarm.hitTest(touchStartX, touchStartY);
+          const agent = hitId !== -1 ? App.HomeSwarm.getAgent(hitId) : null;
+          if (agent) {
+            s.lastTouchTapTs = Date.now();
+            if (e.cancelable) e.preventDefault();
+            openProject(agent.project);
+          }
+        } else if (s.route === 'works' && s.worksMode === 'grid') {
+          let hitIdx = App.Works.hitTestGrid(tapX, tapY, 22);
+          if (hitIdx === -1) hitIdx = App.Works.hitTestGrid(touchStartX, touchStartY, 22);
+          const cards = App.Works.getGridCards();
+          if (hitIdx !== -1 && cards[hitIdx]) {
+            s.lastTouchTapTs = Date.now();
+            if (e.cancelable) e.preventDefault();
+            openProject(cards[hitIdx].project);
+          }
+        } else if (s.route === 'works' && s.worksMode === 'list') {
+          let rowEl = touchStartTarget && touchStartTarget.closest ? touchStartTarget.closest('.list-row') : null;
+          if (!rowEl && document.elementFromPoint) {
+            const ptEl = document.elementFromPoint(tapX, tapY);
+            rowEl = ptEl && ptEl.closest ? ptEl.closest('.list-row') : null;
+          }
+          const proj = App.Works.getListProjectByRow(rowEl);
+          if (proj) {
+            s.lastTouchTapTs = Date.now();
+            if (e.cancelable) e.preventDefault();
+            openProject(proj);
+          }
+        }
+      }
+    },
+    { passive: false }
+  );
+
+  window.addEventListener('touchcancel', () => {
     s.isDraggingLiquid = false;
     s.isDraggingSwarm = false;
-    if (!touchMoved && s.loadingStage === 'done' && !s.pdfOpen) {
-      if (e.target && e.target.closest && e.target.closest('.top-bar, .optics-wrap, #home-hud button, #detail-view, #info-view, #pdf-modal')) return;
-      if (s.route === 'home') {
-        const hitId = App.HomeSwarm.hitTest(touchLastX, touchLastY);
-        const agent = hitId !== -1 ? App.HomeSwarm.getAgent(hitId) : null;
-        if (agent) openProject(agent.project);
-      } else if (s.route === 'works' && s.worksMode === 'grid') {
-        const hitIdx = App.Works.hitTestGrid(touchLastX, touchLastY);
-        const cards = App.Works.getGridCards();
-        if (hitIdx !== -1 && cards[hitIdx]) openProject(cards[hitIdx].project);
-      }
-    }
+    touchScrollingWorks = false;
+    touchMoved = true;
   });
 
   // Keyboard shortcuts
@@ -671,8 +772,9 @@
      7. RESIZE & MAIN 60–120FPS ANIMATION LOOP
      ========================================================================== */
   function resize() {
-    s.width = window.innerWidth;
-    s.height = window.innerHeight;
+    const glCanvas = document.getElementById('gl-canvas');
+    s.width = (glCanvas && glCanvas.clientWidth) || window.innerWidth;
+    s.height = (glCanvas && glCanvas.clientHeight) || window.innerHeight;
     s.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     App.GL.resize(s.width, s.height, s.dpr);
@@ -682,6 +784,9 @@
     }
   }
   window.addEventListener('resize', resize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resize);
+  }
 
   let lastTime = performance.now();
   function tick(now) {

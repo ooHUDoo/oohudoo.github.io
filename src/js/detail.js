@@ -44,6 +44,25 @@ App.Detail = (() => {
     return `00:${pad(mins)}:${pad(secs)}:${pad(frames)}`;
   }
 
+  function formatCompactTime(sec) {
+    const clamped = Math.max(0, Math.floor(sec || 0));
+    const hrs = Math.floor(clamped / 3600);
+    const mins = Math.floor((clamped % 3600) / 60);
+    const secs = clamped % 60;
+    const pad = (v) => String(v).padStart(2, '0');
+    return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+  }
+
+  const CINEMA_ICONS = {
+    play: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.2 2.8a.6.6 0 0 1 .9-.52l8.4 5.2a.6.6 0 0 1 0 1.04l-8.4 5.2a.6.6 0 0 1-.9-.52V2.8z"/></svg>',
+    pause: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.8" width="3.2" height="10.4" rx="0.8"/><rect x="9.3" y="2.8" width="3.2" height="10.4" rx="0.8"/></svg>',
+    replay: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 7.5A4.8 4.8 0 1 1 4.6 11"/><path d="M3.2 4v3.6h3.6"/></svg>',
+    soundOn: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2h2.4l3.3-2.9v9.4L4.9 9.8H2.5z" fill="currentColor" stroke="none"/><path d="M10.7 5.6a3.4 3.4 0 0 1 0 4.8"/><path d="M12.6 3.8a6 6 0 0 1 0 8.4"/></svg>',
+    muted: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2h2.4l3.3-2.9v9.4L4.9 9.8H2.5z" fill="currentColor" stroke="none"/><path d="M10.6 6l3.4 4M14 6l-3.4 4"/></svg>',
+    fsEnter: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>',
+    fsExit: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5V6H2.5M10 6V2.5M10 6h3.5M13.5 10H10v3.5M2.5 10H6v3.5"/></svg>'
+  };
+
   function getEmbedUrl(rawUrl) {
     let u = (rawUrl || '').trim();
     if (!u) return '';
@@ -58,8 +77,14 @@ App.Detail = (() => {
     // Vimeo
     const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
     if (vm) return `https://player.vimeo.com/video/${vm[1]}?title=0&byline=0&portrait=0`;
-    // YouTube
-    const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/i);
+    // YouTube (preserve explicit embed query params like ?si=..., and ensure rel=0)
+    if (/youtube\.com\/embed\//i.test(u)) {
+      if (!/[?&]rel=/i.test(u)) {
+        u += (u.includes('?') ? '&' : '?') + 'rel=0';
+      }
+      return u;
+    }
+    const yt = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{6,})/i);
     if (yt) return `https://www.youtube.com/embed/${yt[1]}?rel=0`;
     // Bilibili video page URL
     const bv = u.match(/bilibili\.com\/video\/(BV[a-zA-Z0-9]+)/i);
@@ -583,20 +608,77 @@ App.Detail = (() => {
     const player = document.createElement('div');
     player.className = 'cinema-player' + (isUltrawide ? ' cinema-player--ultrawide ed-image-full' : '');
 
-    const embedSrc = getEmbedUrl(block.url);
+    const embedSources = Array.isArray(block.sources)
+      ? block.sources
+          .map((srcItem, idx) => {
+            const resolved = getEmbedUrl(srcItem && srcItem.url);
+            if (!resolved) return null;
+            const fallbackLabel = /bilibili/i.test(resolved)
+              ? 'BILIBILI'
+              : /youtube|youtu\.be/i.test(resolved)
+                ? 'YOUTUBE'
+                : /vimeo/i.test(resolved)
+                  ? 'VIMEO'
+                  : `SOURCE ${idx + 1}`;
+            return {
+              label: App.loc(srcItem.label) || fallbackLabel,
+              url: resolved
+            };
+          })
+          .filter(Boolean)
+      : [];
+
+    const embedSrc = embedSources.length ? embedSources[0].url : getEmbedUrl(block.url);
     if (embedSrc) {
+      function applyEmbedIframe(iframeEl, targetUrl) {
+        iframeEl.referrerPolicy = /youtube\.com|youtu\.be/i.test(targetUrl)
+          ? 'strict-origin-when-cross-origin'
+          : 'no-referrer';
+        iframeEl.src = targetUrl;
+      }
+
       player.classList.add('cinema-player--embed');
       player.style.aspectRatio = String(aspect);
       const iframe = document.createElement('iframe');
       iframe.className = 'cinema-embed';
-      iframe.src = embedSrc;
       iframe.frameBorder = '0';
       iframe.scrolling = 'no';
-      iframe.referrerPolicy = 'no-referrer';
-      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
       iframe.allowFullscreen = true;
       iframe.loading = 'lazy';
+      applyEmbedIframe(iframe, embedSrc);
       player.appendChild(iframe);
+
+      if (embedSources.length > 1) {
+        const switcherBar = document.createElement('div');
+        switcherBar.className = 'cinema-source-bar';
+
+        const switcherLabel = document.createElement('span');
+        switcherLabel.className = 'cinema-source-bar__label';
+        switcherLabel.textContent = App.state.lang === 'zh' ? '切换播放线路' : 'STREAM SOURCE';
+
+        const pill = document.createElement('div');
+        pill.className = 'cinema-source-pill';
+
+        const btns = embedSources.map((srcItem, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cinema-source-btn' + (idx === 0 ? ' is-active' : '');
+          btn.textContent = srcItem.label;
+          btn.addEventListener('click', () => {
+            if (btn.classList.contains('is-active')) return;
+            btns.forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+            applyEmbedIframe(iframe, srcItem.url);
+          });
+          pill.appendChild(btn);
+          return btn;
+        });
+
+        switcherBar.append(switcherLabel, pill);
+        section.appendChild(switcherBar);
+      }
+
       section.appendChild(player);
     } else {
       const video = document.createElement('video');
@@ -606,6 +688,8 @@ App.Detail = (() => {
       video.loop = false;
       video.muted = false;
       video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
       video.preload = 'metadata';
       video.dataset.cinemaPlayer = '1';
       activeVideos.push(video);
@@ -613,13 +697,24 @@ App.Detail = (() => {
       const bar = document.createElement('div');
       bar.className = 'cinema-controls';
 
+      function setButtonVisual(btn, iconSvg, labelText, ariaLabel) {
+        btn.innerHTML = `<span class="cinema-btn__icon">${iconSvg}</span>${labelText ? `<span class="cinema-btn__label">${labelText}</span>` : ''}`;
+        btn.setAttribute('aria-label', ariaLabel);
+        btn.title = ariaLabel;
+      }
+
       const playBtn = document.createElement('button');
       playBtn.type = 'button';
-      playBtn.className = 'cinema-btn';
-      playBtn.textContent = '▶ PLAY';
+      playBtn.className = 'cinema-btn cinema-btn--play';
+      setButtonVisual(playBtn, CINEMA_ICONS.play, 'PLAY', 'Play');
 
       const scrub = document.createElement('div');
       scrub.className = 'cinema-scrub';
+      scrub.setAttribute('role', 'slider');
+      scrub.setAttribute('aria-label', 'Seek');
+      scrub.setAttribute('aria-valuemin', '0');
+      scrub.setAttribute('aria-valuemax', '100');
+      scrub.setAttribute('aria-valuenow', '0');
       const track = document.createElement('div');
       track.className = 'cinema-scrub-track';
       const fill = document.createElement('div');
@@ -629,24 +724,98 @@ App.Detail = (() => {
 
       const tc = document.createElement('span');
       tc.className = 'cinema-tc';
-      tc.textContent = '00:00:00:00 / 00:00:00:00';
+      const tcFull = document.createElement('span');
+      tcFull.className = 'cinema-tc__full';
+      tcFull.textContent = '00:00:00:00 / 00:00:00:00';
+      const tcShort = document.createElement('span');
+      tcShort.className = 'cinema-tc__short';
+      tcShort.textContent = '00:00 / 00:00';
+      tc.append(tcFull, tcShort);
 
       const muteBtn = document.createElement('button');
       muteBtn.type = 'button';
-      muteBtn.className = 'cinema-btn';
-      muteBtn.textContent = 'SOUND ON';
+      muteBtn.className = 'cinema-btn cinema-btn--mute';
 
       const fsBtn = document.createElement('button');
       fsBtn.type = 'button';
-      fsBtn.className = 'cinema-btn';
-      fsBtn.textContent = '⤢';
+      fsBtn.className = 'cinema-btn cinema-btn--icon';
 
       bar.append(playBtn, scrub, tc, muteBtn, fsBtn);
       player.append(video, bar);
       section.appendChild(player);
 
+      let hideTimer = null;
+      let isScrubbing = false;
+      let lastPointerType = 'mouse';
+      let lastTouchTs = 0;
+      let pointerInsideBar = false;
+
+      function isPlayingNow() {
+        return !video.paused && !video.ended;
+      }
+
+      function clearHideTimer() {
+        if (hideTimer !== null) {
+          clearTimeout(hideTimer);
+          hideTimer = null;
+        }
+      }
+
+      function hideControls() {
+        clearHideTimer();
+        if (!isPlayingNow() || isScrubbing) return;
+        player.classList.remove('is-controls-visible');
+      }
+
+      function scheduleHide(delayMs = 2000) {
+        clearHideTimer();
+        if (!isPlayingNow() || isScrubbing) return;
+        hideTimer = setTimeout(() => {
+          hideTimer = null;
+          if (isPlayingNow() && !isScrubbing) {
+            player.classList.remove('is-controls-visible');
+          }
+        }, delayMs);
+      }
+
+      function revealControls(delayMs = 2400) {
+        player.classList.add('is-controls-visible');
+        if (isPlayingNow()) {
+          scheduleHide(delayMs);
+        } else {
+          clearHideTimer();
+        }
+      }
+
+      function updateTimecode(cur, dur) {
+        const safeDur = Number.isFinite(dur) && dur > 0 ? dur : 0;
+        const safeCur = Number.isFinite(cur) && cur > 0 ? cur : 0;
+        tcFull.textContent = `${formatSMPTE(safeCur)} / ${formatSMPTE(safeDur)}`;
+        tcShort.textContent = `${formatCompactTime(safeCur)} / ${formatCompactTime(safeDur)}`;
+      }
+
+      function syncMuteBtn() {
+        if (video.muted) {
+          setButtonVisual(muteBtn, CINEMA_ICONS.muted, 'MUTED', 'Unmute');
+        } else {
+          setButtonVisual(muteBtn, CINEMA_ICONS.soundOn, 'SOUND ON', 'Mute');
+        }
+      }
+
+      function getFullscreenEl() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function syncFullscreenBtn() {
+        const isFs = getFullscreenEl() === player || getFullscreenEl() === video;
+        setButtonVisual(fsBtn, isFs ? CINEMA_ICONS.fsExit : CINEMA_ICONS.fsEnter, '', isFs ? 'Exit fullscreen' : 'Fullscreen');
+      }
+
+      syncMuteBtn();
+      syncFullscreenBtn();
+
       function togglePlay() {
-        if (video.paused) {
+        if (video.paused || video.ended) {
           activeVideos.forEach((other) => {
             if (other !== video && other.dataset.cinemaPlayer === '1' && !other.paused) {
               other.pause();
@@ -654,7 +823,7 @@ App.Detail = (() => {
           });
           video.play().catch(() => {
             video.muted = true;
-            muteBtn.textContent = 'MUTED';
+            syncMuteBtn();
             video.play().catch(() => {});
           });
         } else {
@@ -662,34 +831,186 @@ App.Detail = (() => {
         }
       }
 
-      playBtn.addEventListener('click', togglePlay);
-      video.addEventListener('click', togglePlay);
-      video.addEventListener('play', () => { playBtn.textContent = '❚❚ PAUSE'; });
-      video.addEventListener('pause', () => { playBtn.textContent = '▶ PLAY'; });
-      video.addEventListener('ended', () => { playBtn.textContent = '↺ REPLAY'; });
+      player.addEventListener('pointerdown', (e) => {
+        lastPointerType = e.pointerType || 'mouse';
+        if (lastPointerType === 'touch' || lastPointerType === 'pen') {
+          lastTouchTs = Date.now();
+        }
+      }, true);
+
+      player.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || Date.now() - lastTouchTs < 700) return;
+        if (isPlayingNow()) revealControls(pointerInsideBar ? 2800 : 2000);
+      });
+
+      player.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || Date.now() - lastTouchTs < 700) return;
+        if (isPlayingNow()) revealControls(pointerInsideBar ? 2800 : 2000);
+      });
+
+      player.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse' || Date.now() - lastTouchTs < 700) return;
+        pointerInsideBar = false;
+        if (isPlayingNow() && !isScrubbing) hideControls();
+      });
+
+      bar.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || Date.now() - lastTouchTs < 700) return;
+        pointerInsideBar = true;
+        if (isPlayingNow()) revealControls(2800);
+      });
+
+      bar.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse' || Date.now() - lastTouchTs < 700) return;
+        pointerInsideBar = false;
+        if (isPlayingNow() && !isScrubbing) scheduleHide(1600);
+      });
+
+      bar.addEventListener('focusin', () => {
+        if (isPlayingNow()) {
+          clearHideTimer();
+          player.classList.add('is-controls-visible');
+        }
+      });
+
+      bar.addEventListener('focusout', () => {
+        if (isPlayingNow() && !bar.contains(document.activeElement)) {
+          scheduleHide(1600);
+        }
+      });
+
+      playBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePlay();
+      });
+
+      video.addEventListener('click', () => {
+        const isTouch = lastPointerType === 'touch' || lastPointerType === 'pen' || (Date.now() - lastTouchTs < 700);
+        if (isTouch) {
+          if (!isPlayingNow()) {
+            togglePlay();
+          } else if (player.classList.contains('is-controls-visible')) {
+            hideControls();
+          } else {
+            revealControls(3200);
+          }
+        } else {
+          togglePlay();
+        }
+      });
+
+      video.addEventListener('play', () => {
+        setButtonVisual(playBtn, CINEMA_ICONS.pause, 'PAUSE', 'Pause');
+        player.classList.add('is-playing');
+        const isTouch = lastPointerType === 'touch' || lastPointerType === 'pen' || (Date.now() - lastTouchTs < 800);
+        revealControls(isTouch ? 900 : 1400);
+      });
+
+      video.addEventListener('pause', () => {
+        clearHideTimer();
+        player.classList.remove('is-playing', 'is-controls-visible');
+        if (!video.ended) {
+          setButtonVisual(playBtn, CINEMA_ICONS.play, 'PLAY', 'Play');
+        }
+      });
+
+      video.addEventListener('ended', () => {
+        clearHideTimer();
+        player.classList.remove('is-playing', 'is-controls-visible');
+        setButtonVisual(playBtn, CINEMA_ICONS.replay, 'REPLAY', 'Replay');
+      });
+
+      video.addEventListener('volumechange', syncMuteBtn);
+
       video.addEventListener('loadedmetadata', () => {
-        tc.textContent = `${formatSMPTE(0)} / ${formatSMPTE(video.duration || 0)}`;
+        updateTimecode(0, video.duration || 0);
       });
+
       video.addEventListener('timeupdate', () => {
-        const dur = video.duration || 5;
-        const pct = Math.min(100, (video.currentTime / dur) * 100);
+        if (isScrubbing) return;
+        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+        const pct = dur > 0 ? Math.min(100, (video.currentTime / dur) * 100) : 0;
         fill.style.width = `${pct.toFixed(2)}%`;
-        tc.textContent = `${formatSMPTE(video.currentTime)} / ${formatSMPTE(dur)}`;
+        scrub.setAttribute('aria-valuenow', String(Math.round(pct)));
+        updateTimecode(video.currentTime, dur);
       });
 
-      scrub.addEventListener('click', (e) => {
+      function seekFromClientX(clientX) {
         const rect = scrub.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        video.currentTime = ratio * (video.duration || 5);
+        if (rect.width <= 0) return;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+        fill.style.width = `${(ratio * 100).toFixed(2)}%`;
+        scrub.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+        if (dur > 0) {
+          video.currentTime = ratio * dur;
+          updateTimecode(video.currentTime, dur);
+        }
+      }
+
+      scrub.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        isScrubbing = true;
+        clearHideTimer();
+        player.classList.add('is-controls-visible');
+        try { scrub.setPointerCapture(e.pointerId); } catch (_) {}
+        seekFromClientX(e.clientX);
       });
 
-      muteBtn.addEventListener('click', () => {
+      scrub.addEventListener('pointermove', (e) => {
+        if (!isScrubbing) return;
+        seekFromClientX(e.clientX);
+      });
+
+      const endScrub = (e) => {
+        if (!isScrubbing) return;
+        isScrubbing = false;
+        try { scrub.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (isPlayingNow()) {
+          const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
+          revealControls(isTouch ? 3000 : 2200);
+        }
+      };
+      scrub.addEventListener('pointerup', endScrub);
+      scrub.addEventListener('pointercancel', endScrub);
+
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         video.muted = !video.muted;
-        muteBtn.textContent = video.muted ? 'MUTED' : 'SOUND ON';
+        syncMuteBtn();
+        if (isPlayingNow()) {
+          const isTouch = lastPointerType === 'touch' || lastPointerType === 'pen' || (Date.now() - lastTouchTs < 700);
+          revealControls(isTouch ? 3000 : 2400);
+        }
       });
 
-      fsBtn.addEventListener('click', () => {
-        if (video.requestFullscreen) video.requestFullscreen();
+      const onFsChange = () => syncFullscreenBtn();
+      document.addEventListener('fullscreenchange', onFsChange);
+      document.addEventListener('webkitfullscreenchange', onFsChange);
+      activeCleanups.push(() => {
+        clearHideTimer();
+        document.removeEventListener('fullscreenchange', onFsChange);
+        document.removeEventListener('webkitfullscreenchange', onFsChange);
+      });
+
+      fsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const fsEl = getFullscreenEl();
+        if (fsEl) {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } else if (player.requestFullscreen) {
+          player.requestFullscreen().catch(() => {
+            if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+          });
+        } else if (player.webkitRequestFullscreen) {
+          player.webkitRequestFullscreen();
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        } else if (video.requestFullscreen) {
+          video.requestFullscreen().catch(() => {});
+        }
+        if (isPlayingNow()) revealControls(2600);
       });
     }
 

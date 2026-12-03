@@ -482,6 +482,15 @@
     },
     "blocks": [
       {
+        "type": "video",
+        "url": "https://player.bilibili.com/player.html?isOutside=true&aid=6753509&bvid=BV1Ds41147T9&cid=10997030&p=1&autoplay=0",
+        "aspect": 1.778,
+        "caption": {
+          "en": "FULL FILM · BILIBILI EMBED · THE FOUR BEAUTIES UNHAPPY",
+          "zh": "完整正片 · BILIBILI 嵌入播放 · 四美不开心"
+        }
+      },
+      {
         "type": "image-full",
         "url": "media/the-four-unhappy-beauties/still-23-frame003558.webp",
         "aspect": 1.778,
@@ -2641,6 +2650,15 @@
     ],
     "blocks": [
       {
+        "type": "video",
+        "url": "https://player.bilibili.com/player.html?isOutside=true&aid=33918825&bvid=BV1Yt411Z7ZE&cid=59790995&p=1&autoplay=0",
+        "aspect": 1.778,
+        "caption": {
+          "zh": "完整正片 · BILIBILI 嵌入播放 ·《多了一点》",
+          "en": "FULL FILM · BILIBILI EMBED · A LITTLE MORE"
+        }
+      },
+      {
         "type": "image-full",
         "url": "media/a-little-more/still-05-00005708.webp",
         "aspect": 1.778
@@ -3760,12 +3778,28 @@
     "blocks": [
       {
         "type": "video",
-        "url": "https://www.youtube.com/watch?v=fdGWrfKN34I",
+        "url": "https://player.bilibili.com/player.html?isOutside=true&aid=917032827&bvid=BV1ru4y1W7LE&cid=1295494556&p=1&autoplay=0",
+        "sources": [
+          {
+            "label": {
+              "zh": "BILIBILI · 国内线路",
+              "en": "BILIBILI"
+            },
+            "url": "https://player.bilibili.com/player.html?isOutside=true&aid=917032827&bvid=BV1ru4y1W7LE&cid=1295494556&p=1&autoplay=0"
+          },
+          {
+            "label": {
+              "zh": "YOUTUBE · 海外线路",
+              "en": "YOUTUBE"
+            },
+            "url": "https://www.youtube.com/embed/fdGWrfKN34I?si=Xl97BlITCXjXDGCa"
+          }
+        ],
         "posterUrl": "media/afflatus/still-26-021708.webp",
         "aspect": 1.778,
         "caption": {
-          "zh": "官方音乐录影带 · YOUTUBE 嵌入播放",
-          "en": "OFFICIAL MUSIC VIDEO · YOUTUBE EMBED"
+          "zh": "官方音乐录影带 · BILIBILI / YOUTUBE 双源嵌入播放",
+          "en": "OFFICIAL MUSIC VIDEO · BILIBILI / YOUTUBE EMBED"
         }
       },
       {
@@ -4727,6 +4761,15 @@
         "text": {
           "zh": "风沙、冰水与旷野中的身体，共同诠释《FREE》所表达的自由意志。",
           "en": "Wind-blown sand, glacial water, and a body unbound across the wilderness — embodying the spirit of FREE."
+        }
+      },
+      {
+        "type": "video",
+        "url": "https://player.bilibili.com/player.html?isOutside=true&aid=22913148&bvid=BV1DW41137LR&cid=38078418&p=1&autoplay=0",
+        "aspect": 1.778,
+        "caption": {
+          "zh": "官方音乐录影带 · BILIBILI 嵌入播放 · 孟佳 JIA《FREE》",
+          "en": "OFFICIAL MUSIC VIDEO · BILIBILI EMBED · JIA — FREE"
         }
       },
       {

@@ -73,16 +73,24 @@ body.custom-cursor-active input,
 body.custom-cursor-active .list-row,
 body.custom-cursor-active .cs-card,
 body.custom-cursor-active .next-portal,
-body.custom-cursor-active .compare-stage {
+body.custom-cursor-active .compare-stage,
+body.custom-cursor-active .cinema-player video,
+body.custom-cursor-active .cinema-scrub {
   cursor: none;
+}
+
+body[data-route="home"],
+body[data-route="works"] {
+  touch-action: none;
+  overscroll-behavior: none;
 }
 
 /* Unified Fullscreen WebGL Canvas */
 #gl-canvas {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   display: block;
   z-index: 1;
   pointer-events: none;

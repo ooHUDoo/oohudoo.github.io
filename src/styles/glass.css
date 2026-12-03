@@ -317,6 +317,7 @@ body[data-route="works"] .cat-bar {
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+  touch-action: pan-x;
 }
 
 .cat-bar__capsule::-webkit-scrollbar {

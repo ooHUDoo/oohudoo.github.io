@@ -249,6 +249,7 @@ body[data-lang="zh"] .home-headline__outline {
   visibility: hidden;
   transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
   overflow: hidden;
+  touch-action: none;
 }
 
 #list-layer.is-active {
@@ -289,8 +290,14 @@ body[data-lang="zh"] .home-headline__outline {
   line-height: 1.05;
   letter-spacing: -0.03em;
   text-transform: uppercase;
-  transition: opacity 0.32s ease;
+  transition: opacity 0.32s ease, transform 0.16s ease;
   -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+.list-row:active {
+  opacity: 0.65;
+  transform: scale(0.985);
 }
 
 body[data-lang="zh"] .list-row {

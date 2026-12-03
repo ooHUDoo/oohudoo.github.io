@@ -30,44 +30,12 @@ App.PDF = (() => {
     goldDeep: '#9a7322'
   };
 
-  const LAYOUTS = {
-    feature: {
-      name: 'feature',
-      slots: [
-        [0, 120, 1080, 608],
-        [72, 1300, 460, 259],
-        [548, 1300, 460, 259],
-        [72, 1575, 460, 259],
-        [548, 1575, 460, 259]
-      ],
-      textRect: { x: 72, y: 772, w: 936, h: 500 },
-      maxDescLines: 6,
-      showCredits: false
-    },
-    stack: {
-      name: 'stack',
-      slots: [
-        [72, 150, 936, 624],
-        [72, 790, 301.33, 226],
-        [389.33, 790, 301.33, 226],
-        [706.67, 790, 301.33, 226]
-      ],
-      textRect: { x: 72, y: 1062, w: 936, h: 770 },
-      maxDescLines: 8,
-      showCredits: true
-    },
-    solo: {
-      name: 'solo',
-      slots: [
-        [72, 150, 612, 816],
-        [700, 150, 308, 400],
-        [700, 566, 308, 400]
-      ],
-      textRect: { x: 72, y: 1012, w: 936, h: 820 },
-      maxDescLines: 9,
-      showCredits: true
-    }
-  };
+  const PAGE_MARGIN_X = 56;
+  const CONTENT_W = PAGE_W - PAGE_MARGIN_X * 2; // 968
+  const GRID_GAP = 12;
+  const TARGET_IMAGES = 9;
+  const ULTRAWIDE_ASPECT = 3.1;
+  const CINEMASCOPE_ASPECT = 2.15;
 
   const MEDIA_IMG_RE = /^media\/.+\.(webp|jpe?g|png|avif)$/i;
   const TOKEN_RE = /[\u3000-\u9fff\uff00-\uffef]|[^\s\u3000-\u9fff\uff00-\uffef]+|\s+/g;
@@ -158,12 +126,8 @@ App.PDF = (() => {
     } catch (_) {}
   }
 
-  function loadImage(url) {
-    if (!url) return Promise.resolve(null);
-    const resolved = App.resolveMediaUrl(url);
-    if (!resolved) return Promise.resolve(null);
-    if (imgCache.has(resolved)) return imgCache.get(resolved);
-    const p = new Promise((resolve) => {
+  function loadImageOnce(resolved, attempt) {
+    return new Promise((resolve) => {
       const img = new Image();
       if (/^https?:/i.test(resolved) && typeof location !== 'undefined' && !resolved.startsWith(location.origin)) {
         img.crossOrigin = 'anonymous';
@@ -176,10 +140,44 @@ App.PDF = (() => {
         }
       };
       img.onerror = () => resolve(null);
-      img.src = resolved;
+      const sep = resolved.includes('?') ? '&' : '?';
+      img.src = attempt > 0 && !/^data:|^blob:/i.test(resolved)
+        ? `${resolved}${sep}_pdfretry=${attempt}`
+        : resolved;
     });
-    imgCache.set(resolved, p);
-    return p;
+  }
+
+  async function loadImage(url) {
+    if (!url) return null;
+    const resolved = App.resolveMediaUrl(url);
+    if (!resolved) return null;
+    if (imgCache.has(resolved)) return imgCache.get(resolved);
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0) {
+        await new Promise((r) => setTimeout(r, 140 * attempt));
+      }
+      const img = await loadImageOnce(resolved, attempt);
+      if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+        imgCache.set(resolved, img);
+        return img;
+      }
+    }
+    return null;
+  }
+
+  async function loadImagesBatched(urls, concurrency = 4) {
+    const results = new Array(urls.length).fill(null);
+    let cursor = 0;
+    const workerCount = Math.min(concurrency, Math.max(1, urls.length));
+    const workers = Array.from({ length: workerCount }, async () => {
+      while (cursor < urls.length) {
+        const idx = cursor++;
+        results[idx] = await loadImage(urls[idx]);
+      }
+    });
+    await Promise.all(workers);
+    return results;
   }
 
   function roundRectPath(ctx, x, y, w, h, r) {
@@ -307,19 +305,24 @@ App.PDF = (() => {
   /* ---------- IMAGE PICKING & LAYOUT SELECTION ---------- */
   function collectCandidates(p) {
     const seen = new Set();
-    const out = [];
-    const add = (val) => {
+    const primary = [];
+    const posterFallbacks = [];
+    const add = (val, isVideoPoster = false) => {
       if (typeof val === 'string' && MEDIA_IMG_RE.test(val) && !seen.has(val)) {
         seen.add(val);
-        out.push(val);
+        if (isVideoPoster && /\/poster-[^/]+$/i.test(val)) {
+          posterFallbacks.push(val);
+        } else {
+          primary.push(val);
+        }
       }
     };
-    if (p.coverUrl) add(p.coverUrl);
+    if (p.coverUrl) add(p.coverUrl, false);
 
     const walk = (node) => {
       if (!node) return;
       if (typeof node === 'string') {
-        add(node);
+        add(node, false);
         return;
       }
       if (Array.isArray(node)) {
@@ -327,26 +330,33 @@ App.PDF = (() => {
         return;
       }
       if (typeof node === 'object') {
+        const isVideoBlock = node.type === 'video';
         const keys = Object.keys(node);
-        for (let i = 0; i < keys.length; i++) walk(node[keys[i]]);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          if (k === 'posterUrl' && isVideoBlock && typeof node[k] === 'string') {
+            add(node[k], true);
+          } else {
+            walk(node[k]);
+          }
+        }
       }
     };
     if (Array.isArray(p.blocks)) walk(p.blocks);
-    return out;
+    return primary.length >= TARGET_IMAGES ? primary : primary.concat(posterFallbacks);
   }
 
-  function pickImages(p, n) {
+  function pickImages(p, n = TARGET_IMAGES) {
     if (p.pdf && Array.isArray(p.pdf.images) && p.pdf.images.length) {
       return p.pdf.images.slice(0, n);
     }
     const candidates = collectCandidates(p);
     if (!candidates.length) return [];
+    if (candidates.length <= n) return candidates.slice();
+
     const hero = candidates[0];
     const rest = candidates.slice(1);
     const need = n - 1;
-    if (need <= 0 || !rest.length) return [hero];
-    if (rest.length <= need) return [hero].concat(rest);
-
     const picked = [hero];
     for (let i = 0; i < need; i++) {
       const idx = Math.floor(((i + 0.5) * rest.length) / need);
@@ -355,24 +365,233 @@ App.PDF = (() => {
     return picked;
   }
 
-  function chooseLayout(p) {
-    const customImgs = p.pdf && Array.isArray(p.pdf.images) && p.pdf.images.length ? p.pdf.images : null;
-    const availCount = customImgs ? customImgs.length : collectCandidates(p).length;
+  /* Interleave ultra-wide LED strips cleanly between standard/widescreen groups
+     so solo normal stills are not stranded awkwardly between ribbons. */
+  function arrangeItemsForGallery(items) {
+    if (items.length <= 2) return items;
+    const hero = items[0];
+    const rest = items.slice(1);
+    const ultras = rest.filter((it) => it.aspect >= ULTRAWIDE_ASPECT);
+    if (!ultras.length || ultras.length === rest.length) return items;
 
-    let key;
-    if (p.pdf && p.pdf.layout && LAYOUTS[p.pdf.layout]) {
-      key = p.pdf.layout;
-    } else if ((p.aspect || 1.778) < 1.25) {
-      key = 'solo';
-    } else if (p.cat === 'film') {
-      key = 'feature';
-    } else {
-      key = 'stack';
+    const normals = rest.filter((it) => it.aspect < ULTRAWIDE_ASPECT);
+    const out = [hero];
+    let ui = 0;
+    let ni = 0;
+    const step = Math.max(2, Math.floor(normals.length / (ultras.length + 1)));
+
+    while (ni < normals.length || ui < ultras.length) {
+      if (ui < ultras.length && (out.length === 1 || ni >= normals.length || (ni > 0 && ni % step === 0))) {
+        out.push(ultras[ui++]);
+      } else if (ni < normals.length) {
+        const take = Math.min(step, normals.length - ni);
+        for (let k = 0; k < take; k++) out.push(normals[ni++]);
+      } else {
+        out.push(ultras[ui++]);
+      }
+    }
+    return out;
+  }
+
+  /* Exhaustive justified-row editorial layout optimizer for N <= 9 images.
+     Respects each image's natural aspect ratio (ultra-wide LED ribbons always
+     full-width, CinemaScope never squeezed into 3-up, portraits justified cleanly). */
+  function solveEditorialGallery(rawItems, x0, y0, width, availH, gap) {
+    const items = arrangeItemsForGallery(rawItems);
+    const n = items.length;
+    if (!n) return { slots: [], totalH: 0, maxCrop: 0, colSpec: '0' };
+
+    let best = null;
+
+    function evaluatePartition(rows) {
+      const m = rows.length;
+      const gapsH = (m - 1) * gap;
+      let fixedH = 0;
+      let flexNat = 0;
+      let flexCount = 0;
+
+      for (let ri = 0; ri < m; ri++) {
+        const r = rows[ri];
+        if (r.isUltra) {
+          fixedH += r.natH;
+        } else {
+          flexNat += r.natH;
+          flexCount++;
+        }
+      }
+
+      const targetFlex = availH - gapsH - fixedH;
+      if (flexCount > 0 && targetFlex <= 110) return;
+
+      // Keep natural proportions: expand at most 1.11x to fill canvas; shrink gracefully if taller
+      let scale = 1.0;
+      if (flexCount > 0) {
+        const ratio = targetFlex / flexNat;
+        scale = ratio > 1.0 ? Math.min(ratio, 1.11) : ratio;
+      }
+
+      // If multiple ultrawide strips push flex rows down significantly, absorb a tiny bit extra on tall hero row first
+      const rowHeights = rows.map((r) => (r.isUltra ? r.natH : r.natH * scale));
+      if (flexCount > 1 && scale < 0.88 && !rows[0].isUltra && rows[0].k === 1 && rows[0].natH > 500) {
+        const heroCap = Math.min(rows[0].natH * 0.9, 515);
+        const restNat = flexNat - rows[0].natH;
+        if (restNat > 0) {
+          const restScale = Math.min(1.04, (targetFlex - heroCap) / restNat);
+          if (restScale > scale) {
+            rowHeights[0] = heroCap;
+            for (let ri = 1; ri < m; ri++) {
+              if (!rows[ri].isUltra) rowHeights[ri] = rows[ri].natH * restScale;
+            }
+          }
+        }
+      }
+
+      let maxCrop = 0;
+      let sumCrop2 = 0;
+      let sizePen = 0;
+
+      for (let ri = 0; ri < m; ri++) {
+        const r = rows[ri];
+        const h = rowHeights[ri];
+        if (!r.isUltra) {
+          if (h < 138) sizePen += (138 - h) * 0.55;
+          const maxAllowedH = ri === 0 ? 600 : (n <= 6 ? 580 : 500);
+          if (h > maxAllowedH) sizePen += (h - maxAllowedH) * 0.42;
+        }
+        const availW = width - (r.k - 1) * gap;
+        for (let ci = 0; ci < r.k; ci++) {
+          const a = r.chunk[ci].aspect;
+          const w = availW * (a / r.sumA);
+          const boxA = w / Math.max(h, 1);
+          const crop = 1 - Math.min(a / boxA, boxA / a);
+          if (crop > maxCrop) maxCrop = crop;
+          sumCrop2 += crop * crop;
+        }
+      }
+
+      const totalH = rowHeights.reduce((acc, v) => acc + v, 0) + gapsH;
+      const fillGap = Math.max(0, (availH - totalH) / Math.max(availH, 1));
+      let trioCount = 0;
+      let rhythmPen = 0;
+      for (let ri = 0; ri < m; ri++) {
+        if (rows[ri].k === 3) trioCount++;
+        if (ri > 0 && n > 6) {
+          const curSolo = rows[ri].k === 1 && !rows[ri].isUltra;
+          const prevSolo = rows[ri - 1].k === 1 && !rows[ri - 1].isUltra;
+          if (curSolo && prevSolo) rhythmPen += 6.5;
+          if (curSolo && rows[ri].chunk[0].aspect < CINEMASCOPE_ASPECT) rhythmPen += 3.5;
+        }
+      }
+
+      const score =
+        sumCrop2 * 360 +
+        maxCrop * 98 +
+        fillGap * (n >= 7 ? 28 : 68) +
+        sizePen +
+        trioCount * (n <= 6 ? 6.0 : 1.35) +
+        rhythmPen;
+
+      if (!best || score < best.score) {
+        best = {
+          score,
+          rows: rows.slice(),
+          rowHeights,
+          totalH,
+          maxCrop
+        };
+      }
     }
 
-    if (key === 'feature' && availCount < 5) key = 'stack';
-    if (key === 'stack' && availCount < 4) key = 'solo';
-    return LAYOUTS[key];
+    function recurse(idx, rows) {
+      if (idx === n) {
+        evaluatePartition(rows);
+        return;
+      }
+      let maxK = 3;
+      if (idx === 0) {
+        maxK = items[0].aspect >= 1.35 ? 1 : 2;
+      }
+      const limit = Math.min(maxK, n - idx);
+      for (let k = 1; k <= limit; k++) {
+        const chunk = items.slice(idx, idx + k);
+        if (k > 1 && chunk.some((it) => it.aspect >= ULTRAWIDE_ASPECT)) continue;
+        if (k === 3 && chunk.some((it) => it.aspect >= CINEMASCOPE_ASPECT)) continue;
+
+        let sumA = 0;
+        for (let i = 0; i < k; i++) sumA += chunk[i].aspect;
+        const availW = width - (k - 1) * gap;
+        const natH = availW / sumA;
+
+        if (k > 1) {
+          let minW = Infinity;
+          for (let i = 0; i < k; i++) {
+            const cw = availW * (chunk[i].aspect / sumA);
+            if (cw < minW) minW = cw;
+          }
+          if (minW < 170 || natH < 128) continue;
+        }
+
+        const isUltra = k === 1 && chunk[0].aspect >= ULTRAWIDE_ASPECT;
+        rows.push({ k, chunk, sumA, natH, isUltra });
+        recurse(idx + k, rows);
+        rows.pop();
+      }
+    }
+
+    recurse(0, []);
+
+    // Fallback (should not happen unless extreme aspect combination): clean single/pair rows
+    if (!best) {
+      const fallbackRows = [];
+      let i = 0;
+      while (i < n) {
+        const k = i === 0 || items[i].aspect >= ULTRAWIDE_ASPECT || i + 1 >= n || items[i + 1].aspect >= ULTRAWIDE_ASPECT ? 1 : 2;
+        const chunk = items.slice(i, i + k);
+        const sumA = chunk.reduce((acc, it) => acc + it.aspect, 0);
+        const availW = width - (k - 1) * gap;
+        fallbackRows.push({
+          k,
+          chunk,
+          sumA,
+          natH: availW / sumA,
+          isUltra: k === 1 && chunk[0].aspect >= ULTRAWIDE_ASPECT
+        });
+        i += k;
+      }
+      evaluatePartition(fallbackRows);
+    }
+
+    const slots = [];
+    let curY = y0;
+    for (let ri = 0; ri < best.rows.length; ri++) {
+      const r = best.rows[ri];
+      const h = best.rowHeights[ri];
+      const availW = width - (r.k - 1) * gap;
+      let curX = x0;
+      for (let ci = 0; ci < r.k; ci++) {
+        const item = r.chunk[ci];
+        const w = ci === r.k - 1
+          ? x0 + width - curX
+          : availW * (item.aspect / r.sumA);
+        slots.push({
+          img: item.img,
+          x: curX,
+          y: curY,
+          w,
+          h,
+          isUltra: r.isUltra
+        });
+        curX += w + gap;
+      }
+      curY += h + gap;
+    }
+
+    return {
+      slots,
+      totalH: best.totalH,
+      maxCrop: best.maxCrop,
+      colSpec: best.rows.map((r) => r.k).join('-')
+    };
   }
 
   function getProjectDesc(p, lang) {
@@ -592,10 +811,9 @@ App.PDF = (() => {
     ctx.textAlign = 'left';
   }
 
-  /* ---------- WORK PAGE (GALLERY PAPER) ---------- */
+  /* ---------- WORK PAGE (GALLERY PAPER · 7–9 ASPECT-AWARE VISUAL CONTACT SHEET) ---------- */
   async function drawWorkPage(ctx, proj, lang, pageNum, totalPages) {
-    const layout = chooseLayout(proj);
-    const urls = pickImages(proj, layout.slots.length);
+    const urls = pickImages(proj, TARGET_IMAGES);
 
     const catKey = { film: 'catFilm', stage: 'catStage', exp: 'catExp' }[proj.cat] || 'catFilm';
     const catName = T(catKey, lang);
@@ -630,9 +848,17 @@ App.PDF = (() => {
     ].join(' ');
 
     const [loadedImgs] = await Promise.all([
-      Promise.all(layout.slots.map((_, i) => loadImage(urls[i] || ''))),
+      loadImagesBatched(urls, 4),
       ensureFonts(pageText)
     ]);
+
+    const fallbackAspect = Number(proj.aspect) || 1.778;
+    const galleryItems = loadedImgs.map((img, i) => {
+      const a = img && img.naturalWidth > 0 && img.naturalHeight > 0
+        ? img.naturalWidth / img.naturalHeight
+        : fallbackAspect;
+      return { img, aspect: Math.max(0.55, Math.min(10.5, a)), idx: i };
+    });
 
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.textBaseline = 'alphabetic';
@@ -641,175 +867,225 @@ App.PDF = (() => {
     ctx.fillStyle = COLORS.paper;
     ctx.fillRect(0, 0, PAGE_W, PAGE_H);
 
-    // Header at y = 72
+    const x0 = PAGE_MARGIN_X;
+    const x1 = PAGE_W - PAGE_MARGIN_X;
+
+    // 1. Slim Running Header (y = 54, hairline y = 70)
     ctx.fillStyle = COLORS.muted;
-    ctx.font = `500 18px ${MONO}`;
+    ctx.font = `500 15px ${MONO}`;
     ctx.textAlign = 'left';
-    ctx.fillText('HUD CHEN — PORTFOLIO', 72, 72);
+    ctx.fillText('HUD CHEN — PORTFOLIO', x0, 54);
     ctx.textAlign = 'right';
     const pgLabel = `${String(pageNum).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`;
-    ctx.fillText(pgLabel, 1008, 72);
+    ctx.fillText(pgLabel, x1, 54);
     ctx.textAlign = 'left';
 
-    // Image slots
-    for (let i = 0; i < layout.slots.length; i++) {
-      const [sx, sy, sw, sh] = layout.slots[i];
-      drawCover(ctx, loadedImgs[i], sx, sy, sw, sh, 0.5);
-    }
-
-    // Text block inside layout.textRect
-    const tr = layout.textRect;
-    const maxY = tr.y + tr.h;
-    let curY = tr.y;
-
-    // 1. Acid pill with category name + year beside it
-    ctx.font = `500 18px ${MONO}`;
-    const pillText = catName.toUpperCase();
-    const pillTextW = ctx.measureText(pillText).width;
-    const pillW = Math.ceil(pillTextW + 28);
-    const pillH = 34;
-
-    roundRectPath(ctx, tr.x, curY, pillW, pillH, 17);
-    ctx.fillStyle = COLORS.acid;
-    ctx.fill();
-    ctx.fillStyle = COLORS.ink;
-    ctx.fillText(pillText, tr.x + 14, curY + 23);
-
-    if (proj.year) {
-      ctx.fillStyle = COLORS.muted;
-      ctx.fillText(String(proj.year), tr.x + pillW + 16, curY + 23);
-    }
-    curY += pillH + 16;
-
-    // 2. Award line if awarded
-    if (awardStr) {
-      ctx.fillStyle = COLORS.goldDeep;
-      ctx.font = `500 18px ${MONO}`;
-      ctx.fillText(ellipsizeLine(ctx, awardStr, tr.w), tr.x, curY + 18);
-      curY += 30;
-    }
-
-    // 3. Main Title (64px down to 40px by 2px steps until <=2 lines)
-    let titleSize = 64;
-    let titleLines = [];
-    while (titleSize >= 40) {
-      ctx.font = `700 ${titleSize}px ${DISPLAY}`;
-      titleLines = wrapLines(ctx, mainTitle, tr.w, 0);
-      if (titleLines.length <= 2) break;
-      titleSize -= 2;
-    }
-    ctx.font = `700 ${titleSize}px ${DISPLAY}`;
-    titleLines = wrapLines(ctx, mainTitle, tr.w, 2);
-    const titleLH = Math.round(titleSize * 1.15);
-    ctx.fillStyle = COLORS.ink;
-    for (let i = 0; i < titleLines.length; i++) {
-      curY += titleLH;
-      ctx.fillText(titleLines[i], tr.x, curY - Math.round(titleLH * 0.14));
-    }
-    curY += 8;
-
-    // 4. Other-language title
-    if (showAlt && curY + 34 <= maxY) {
-      ctx.font = `400 26px ${SANS}`;
-      ctx.fillStyle = COLORS.muted;
-      ctx.fillText(ellipsizeLine(ctx, altTitle, tr.w), tr.x, curY + 26);
-      curY += 38;
-    }
-
-    // 5. Roles
-    if (rolesStr && curY + 28 <= maxY) {
-      ctx.font = `500 18px ${MONO}`;
-      ctx.fillStyle = 'rgba(11, 13, 9, 0.72)';
-      const rText = lang === 'en' ? rolesStr.toUpperCase() : rolesStr;
-      ctx.fillText(ellipsizeLine(ctx, rText, tr.w), tr.x, curY + 18);
-      curY += 30;
-    }
-
-    // 6. Hairline
-    if (curY + 22 <= maxY) {
-      curY += 6;
-      ctx.strokeStyle = COLORS.hairline;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(tr.x, curY);
-      ctx.lineTo(tr.x + tr.w, curY);
-      ctx.stroke();
-      curY += 20;
-    }
-
-    // 7. Description
-    const descLH = 40;
-    if (descStr && curY + descLH <= maxY) {
-      ctx.font = `400 25px ${SANS}`;
-      ctx.fillStyle = 'rgba(11, 13, 9, 0.88)';
-      let availForDesc = maxY - curY;
-      // On stack/solo with credits, preserve room for at least 1 credit row if comfortable
-      if (layout.showCredits && credits.length && availForDesc > descLH * 4 + 86) {
-        availForDesc -= 86;
-      }
-      const allowedLines = Math.min(layout.maxDescLines, Math.floor(availForDesc / descLH));
-      if (allowedLines > 0) {
-        const descLines = wrapLines(ctx, descStr, tr.w, allowedLines);
-        for (let i = 0; i < descLines.length; i++) {
-          ctx.fillText(descLines[i], tr.x, curY + 28);
-          curY += descLH;
-        }
-      }
-    }
-
-    // 8. Credits (stack & solo)
-    if (layout.showCredits && credits.length) {
-      const capped = credits.slice(0, 6);
-      const colW = (tr.w - 36) / 2;
-      const rowH = 58;
-      if (curY + 26 + rowH <= maxY) {
-        curY += 12;
-        ctx.strokeStyle = COLORS.hairline;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(tr.x, curY);
-        ctx.lineTo(tr.x + tr.w, curY);
-        ctx.stroke();
-        curY += 16;
-
-        const maxRows = Math.min(Math.ceil(capped.length / 2), Math.floor((maxY - curY) / rowH));
-        for (let r = 0; r < maxRows; r++) {
-          const rowY = curY + r * rowH;
-          for (let c = 0; c < 2; c++) {
-            const idx = r * 2 + c;
-            if (idx >= capped.length) break;
-            const item = capped[idx];
-            const cx = tr.x + c * (colW + 36);
-            ctx.font = `500 14px ${MONO}`;
-            ctx.fillStyle = COLORS.muted;
-            ctx.fillText(ellipsizeLine(ctx, item.label.toUpperCase(), colW), cx, rowY + 15);
-            ctx.font = `500 20px ${SANS}`;
-            ctx.fillStyle = COLORS.ink;
-            ctx.fillText(ellipsizeLine(ctx, item.value, colW), cx, rowY + 42);
-          }
-        }
-      }
-    }
-
-    // Footer at y = 1880
     ctx.strokeStyle = COLORS.hairline;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(72, 1848);
-    ctx.lineTo(1008, 1848);
+    ctx.moveTo(x0, 70);
+    ctx.lineTo(x1, 70);
+    ctx.stroke();
+
+    // 2. Compact Architectural Title Band (minimal footprint so images dominate)
+    let curY = 88;
+
+    // 2a. Category pill + Year + inline Award badge on ONE row
+    ctx.font = `500 14px ${MONO}`;
+    const pillText = catName.toUpperCase();
+    const pillW = Math.ceil(ctx.measureText(pillText).width + 22);
+    const pillH = 26;
+
+    roundRectPath(ctx, x0, curY, pillW, pillH, 13);
+    ctx.fillStyle = COLORS.acid;
+    ctx.fill();
+    ctx.fillStyle = COLORS.ink;
+    ctx.fillText(pillText, x0 + 11, curY + 18);
+
+    let metaRightEdge = x0 + pillW + 12;
+    if (proj.year) {
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = `500 15px ${MONO}`;
+      const yrText = String(proj.year);
+      ctx.fillText(yrText, metaRightEdge, curY + 18);
+      metaRightEdge += ctx.measureText(yrText).width + 18;
+    }
+
+    if (awardStr) {
+      const availAwardW = x1 - metaRightEdge - 8;
+      if (availAwardW > 140) {
+        ctx.fillStyle = COLORS.goldDeep;
+        ctx.font = `500 14px ${MONO}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(ellipsizeLine(ctx, awardStr, availAwardW), x1, curY + 18);
+        ctx.textAlign = 'left';
+      }
+    }
+    curY += pillH + 12;
+
+    // 2b. Compact Main Title (prefers single crisp line: 42px -> 30px; wraps to 2 lines only if very long)
+    let titleSize = 42;
+    let titleLines = [];
+    while (titleSize >= 30) {
+      ctx.font = `700 ${titleSize}px ${DISPLAY}`;
+      titleLines = wrapLines(ctx, mainTitle, CONTENT_W, 0);
+      if (titleLines.length <= 1) break;
+      titleSize -= 2;
+    }
+    if (titleLines.length > 1) {
+      titleSize = 36;
+      while (titleSize >= 28) {
+        ctx.font = `700 ${titleSize}px ${DISPLAY}`;
+        titleLines = wrapLines(ctx, mainTitle, CONTENT_W, 0);
+        if (titleLines.length <= 2) break;
+        titleSize -= 2;
+      }
+    }
+    ctx.font = `700 ${titleSize}px ${DISPLAY}`;
+    titleLines = wrapLines(ctx, mainTitle, CONTENT_W, 2);
+    const titleLH = Math.round(titleSize * 1.14);
+    ctx.fillStyle = COLORS.ink;
+    for (let i = 0; i < titleLines.length; i++) {
+      curY += titleLH;
+      ctx.fillText(titleLines[i], x0, curY - Math.round(titleLH * 0.14));
+    }
+
+    // 2c. Secondary Alt-language title + Roles compactly paired
+    curY += 6;
+    if (showAlt) {
+      ctx.font = `400 19px ${SANS}`;
+      ctx.fillStyle = COLORS.muted;
+      ctx.fillText(ellipsizeLine(ctx, altTitle, CONTENT_W), x0, curY + 19);
+      curY += 26;
+    }
+
+    if (rolesStr) {
+      ctx.font = `500 14px ${MONO}`;
+      ctx.fillStyle = 'rgba(11, 13, 9, 0.72)';
+      const rText = lang === 'en' ? rolesStr.toUpperCase() : rolesStr;
+      ctx.fillText(ellipsizeLine(ctx, rText, CONTENT_W), x0, curY + 15);
+      curY += 22;
+    }
+
+    // Subtle divider between Header Band and Visual Gallery
+    curY += 10;
+    ctx.strokeStyle = COLORS.hairline;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0, curY);
+    ctx.lineTo(x1, curY);
+    ctx.stroke();
+
+    const galleryTopY = curY + 16;
+    const footerLineY = 1858;
+    const galleryBottomMaxY = footerLineY - 18;
+    const galleryAvailH = galleryBottomMaxY - galleryTopY;
+
+    // 3. Solve Aspect-Ratio-Aware Editorial Row Layout for up to 9 Images
+    const solved = solveEditorialGallery(galleryItems, x0, galleryTopY, CONTENT_W, galleryAvailH, GRID_GAP);
+
+    // If gallery is slightly shorter than available height AND has no extra bottom note,
+    // keep top-aligned when there's room for a compact editorial note/credits strip below;
+    // otherwise center subtly within the visual stage for balanced margins.
+    const leftoverH = galleryAvailH - solved.totalH;
+    const showBottomMeta = leftoverH >= 108 && (descStr || credits.length > 0);
+    const yShift = !showBottomMeta && leftoverH > 8 ? Math.round(leftoverH * 0.45) : 0;
+
+    for (let i = 0; i < solved.slots.length; i++) {
+      const sl = solved.slots[i];
+      drawCover(ctx, sl.img, sl.x, sl.y + yShift, sl.w, sl.h, 0.5);
+    }
+
+    // 4. Optional Compact Bottom Note / Credits ONLY when natural proportions leave comfortable space
+    //    (e.g. projects with fewer than 7 stills or naturally compact CinemaScope rows — zero image cropping!)
+    if (showBottomMeta) {
+      let noteY = galleryTopY + solved.totalH + 22;
+      ctx.strokeStyle = COLORS.hairline;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x0, noteY);
+      ctx.lineTo(x1, noteY);
+      ctx.stroke();
+      noteY += 20;
+
+      const noteMaxY = galleryBottomMaxY;
+      const showTwoCol = descStr && credits.length > 0 && leftoverH >= 150;
+
+      if (showTwoCol) {
+        const leftW = Math.round(CONTENT_W * 0.58);
+        const rightX = x0 + leftW + 32;
+        const rightW = x1 - rightX;
+
+        // Compact description on left
+        ctx.font = `400 18px ${SANS}`;
+        ctx.fillStyle = 'rgba(11, 13, 9, 0.78)';
+        const lineH = 28;
+        const maxDescLines = Math.max(1, Math.min(4, Math.floor((noteMaxY - noteY) / lineH)));
+        const dLines = wrapLines(ctx, descStr, leftW, maxDescLines);
+        for (let li = 0; li < dLines.length; li++) {
+          ctx.fillText(dLines[li], x0, noteY + 18 + li * lineH);
+        }
+
+        // Compact credits on right
+        const capped = credits.slice(0, 4);
+        const rowH = 42;
+        const maxRows = Math.max(1, Math.min(capped.length, Math.floor((noteMaxY - noteY) / rowH)));
+        for (let r = 0; r < maxRows; r++) {
+          const item = capped[r];
+          const ry = noteY + r * rowH;
+          ctx.font = `500 12px ${MONO}`;
+          ctx.fillStyle = COLORS.muted;
+          ctx.fillText(ellipsizeLine(ctx, item.label.toUpperCase(), rightW), rightX, ry + 12);
+          ctx.font = `500 16px ${SANS}`;
+          ctx.fillStyle = COLORS.ink;
+          ctx.fillText(ellipsizeLine(ctx, item.value, rightW), rightX, ry + 32);
+        }
+      } else if (credits.length > 0) {
+        const capped = credits.slice(0, 4);
+        const cols = Math.min(capped.length, 4);
+        const colW = (CONTENT_W - (cols - 1) * 24) / cols;
+        for (let c = 0; c < cols; c++) {
+          const item = capped[c];
+          const cx = x0 + c * (colW + 24);
+          ctx.font = `500 12px ${MONO}`;
+          ctx.fillStyle = COLORS.muted;
+          ctx.fillText(ellipsizeLine(ctx, item.label.toUpperCase(), colW), cx, noteY + 14);
+          ctx.font = `500 17px ${SANS}`;
+          ctx.fillStyle = COLORS.ink;
+          ctx.fillText(ellipsizeLine(ctx, item.value, colW), cx, noteY + 38);
+        }
+      } else if (descStr) {
+        ctx.font = `400 18px ${SANS}`;
+        ctx.fillStyle = 'rgba(11, 13, 9, 0.78)';
+        const lineH = 28;
+        const maxDescLines = Math.max(1, Math.min(3, Math.floor((noteMaxY - noteY) / lineH)));
+        const dLines = wrapLines(ctx, descStr, CONTENT_W, maxDescLines);
+        for (let li = 0; li < dLines.length; li++) {
+          ctx.fillText(dLines[li], x0, noteY + 18 + li * lineH);
+        }
+      }
+    }
+
+    // 5. Slim Running Footer (y = 1886)
+    ctx.strokeStyle = COLORS.hairline;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0, footerLineY);
+    ctx.lineTo(x1, footerLineY);
     ctx.stroke();
 
     ctx.fillStyle = COLORS.muted;
-    ctx.font = `400 16px ${MONO}`;
+    ctx.font = `400 14px ${MONO}`;
     ctx.textAlign = 'left';
-    ctx.fillText('HUD CHEN · 陈喆', 72, 1880);
-    if (catLabelStr) {
-      ctx.textAlign = 'right';
-      ctx.fillText(ellipsizeLine(ctx, catLabelStr, 520), 1008, 1880);
-      ctx.textAlign = 'left';
-    }
+    ctx.fillText('HUD CHEN · 陈喆', x0, 1886);
 
-    return layout.name;
+    const frameBadge = `${String(solved.slots.length).padStart(2, '0')} FRAMES`;
+    const rightFoot = [catLabelStr, frameBadge].filter(Boolean).join('  ·  ');
+    ctx.textAlign = 'right';
+    ctx.fillText(ellipsizeLine(ctx, rightFoot, 660), x1, 1886);
+    ctx.textAlign = 'left';
+
+    return `${solved.slots.length}f [${solved.colSpec}]`;
   }
 
   /* ---------- CANVAS -> JPEG & PDF 1.4 WRITER ---------- */
