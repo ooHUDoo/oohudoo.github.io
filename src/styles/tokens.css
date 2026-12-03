@@ -84,10 +84,13 @@ body.custom-cursor-active .cinema-scrub {
 }
 
 html[data-route="home"],
-html[data-route="works"],
-body[data-route="home"],
-body[data-route="works"] {
+body[data-route="home"] {
   touch-action: none;
+  overscroll-behavior: none;
+}
+
+html[data-route="works"],
+body[data-route="works"] {
   overscroll-behavior: none;
 }
 

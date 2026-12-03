@@ -239,6 +239,40 @@ body[data-lang="zh"] .home-headline__outline {
   transform: translateY(-2px);
 }
 
+/* ---------- WORKS GRID NATIVE MOBILE SCROLL LAYER (DRIVES WEBGL FISHEYE GRID) ---------- */
+#grid-scroll-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  pointer-events: none;
+  visibility: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#grid-scroll-layer::-webkit-scrollbar {
+  display: none;
+}
+
+body.is-touch-scroll[data-route="works"][data-works-mode="grid"] #grid-scroll-layer {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+#grid-scroll-spacer {
+  width: 100%;
+  min-height: 100%;
+  background: rgba(0, 0, 0, 0);
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
 /* ---------- WORKS LIST MODE (PURE HUMANIST BORDERLESS TYPOGRAPHY) ---------- */
 #list-layer {
   position: fixed;
@@ -249,13 +283,26 @@ body[data-lang="zh"] .home-headline__outline {
   visibility: hidden;
   transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s ease;
   overflow: hidden;
-  touch-action: none;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+#list-layer::-webkit-scrollbar {
+  display: none;
 }
 
 #list-layer.is-active {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+}
+
+body.is-touch-scroll #list-layer.is-active {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
 }
 
 #list-track {
@@ -268,10 +315,16 @@ body[data-lang="zh"] .home-headline__outline {
   flex-direction: column;
   align-items: center;
   will-change: transform;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+body.is-touch-scroll #list-track {
+  position: relative;
+  transform: none !important;
+  will-change: auto;
 }
 
 .list-row {
@@ -296,7 +349,7 @@ body[data-lang="zh"] .home-headline__outline {
   text-transform: uppercase;
   transition: opacity 0.32s ease, transform 0.16s ease;
   -webkit-tap-highlight-color: transparent;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;

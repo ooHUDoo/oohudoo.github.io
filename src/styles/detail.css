@@ -7316,12 +7316,14 @@ body[data-lang="zh"] .ed-statement__text {
   color: #ffffff;
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity 0.32s ease, visibility 0.32s ease;
 }
 
 #still-modal.is-open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .still-modal__img-wrap {

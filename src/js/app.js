@@ -25,6 +25,27 @@
   const opticsWrap = document.getElementById('optics-wrap');
   const opticsToggle = document.getElementById('optics-toggle');
   const openLiquidLabBtn = document.getElementById('open-liquid-lab-btn');
+  const gridScrollLayer = document.getElementById('grid-scroll-layer');
+  const listLayerEl = document.getElementById('list-layer');
+
+  function resetWorksScroll() {
+    s.scrollTarget = 0;
+    s.scrollCurrent = 0;
+    s.scrollVel = 0;
+    if (gridScrollLayer) gridScrollLayer.scrollTop = 0;
+    if (listLayerEl) listLayerEl.scrollTop = 0;
+  }
+
+  function setNativeWorksScroll(enabled) {
+    const next = !!enabled;
+    if (s.usingNativeScroll === next && document.body.classList.contains('is-touch-scroll') === next) return;
+    s.usingNativeScroll = next;
+    document.body.classList.toggle('is-touch-scroll', next);
+    if (next && s.route === 'works') {
+      const el = s.worksMode === 'grid' ? gridScrollLayer : listLayerEl;
+      if (el) el.scrollTop = Math.max(0, Math.min(s.scrollMax, s.scrollCurrent));
+    }
+  }
 
   // Loading UI Refs
   const loadingUI = document.getElementById('loading-ui');
@@ -77,10 +98,9 @@
       if (!opts.skipHash) updateHash('#home');
     } else if (nextRoute === 'works') {
       document.body.dataset.chrome = 'acid';
-      s.scrollTarget = 0;
-      s.scrollCurrent = 0;
-      s.scrollVel = 0;
+      resetWorksScroll();
       if (opts.mode) setWorksMode(opts.mode, true);
+      document.body.dataset.worksMode = s.worksMode;
       App.Works.setListVisible(s.worksMode === 'list');
       App.Works.buildGridLayout();
       if (s.worksMode === 'list') App.Works.buildListDOM(openProject);
@@ -179,11 +199,10 @@
   function setWorksMode(nextMode, silent = false) {
     s.worksMode = nextMode;
     modeSwitch.dataset.mode = nextMode;
+    document.body.dataset.worksMode = nextMode;
     modeBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.mode === nextMode));
 
-    s.scrollTarget = 0;
-    s.scrollCurrent = 0;
-    s.scrollVel = 0;
+    resetWorksScroll();
     s.hoveredGridIndex = -1;
     cursorRoot.classList.remove('is-card-hover');
 
@@ -209,8 +228,7 @@
       : cat === 'awards'
         ? pool.filter((p) => App.isAwarded(p))
         : pool.filter((p) => p.cat === cat);
-    s.scrollTarget = 0;
-    s.scrollCurrent = 0;
+    resetWorksScroll();
     s.hoveredGridIndex = -1;
     App.Works.dismissAllListPreviews(1);
 
@@ -413,7 +431,13 @@
      5. POINTER, MAGNETIC CURSOR, DRAG STEERING & SCROLL INPUT
      ========================================================================== */
   const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const isCoarseOrTouch =
+    !isFinePointer ||
+    window.matchMedia('(pointer: coarse)').matches ||
+    ('ontouchstart' in window && navigator.maxTouchPoints > 0 && window.innerWidth < 1100);
   if (isFinePointer) document.body.classList.add('custom-cursor-active');
+  document.body.dataset.worksMode = s.worksMode;
+  setNativeWorksScroll(isCoarseOrTouch);
 
   function updateGlassSpecular(e) {
     const el = e.target && e.target.closest ? e.target.closest('.liquid-glass') : null;
@@ -477,6 +501,20 @@
     s.isDraggingSwarm = false;
   });
 
+  // Direct click handler on #grid-scroll-layer (required for reliable native tap-to-click on iOS Safari divs!)
+  if (gridScrollLayer) {
+    gridScrollLayer.addEventListener('click', (e) => {
+      if (s.loadingStage !== 'done' || s.stillModalOpen || s.pdfOpen) return;
+      if (s.route !== 'works' || s.worksMode !== 'grid') return;
+      e.stopPropagation();
+      const hitIdx = App.Works.hitTestGrid(e.clientX, e.clientY, isFinePointer ? 0 : 22);
+      const cards = App.Works.getGridCards();
+      if (hitIdx !== -1 && cards[hitIdx]) {
+        openProject(cards[hitIdx].project);
+      }
+    });
+  }
+
   // Click on Home Swarm card OR Works Grid card opens full Director Detail Page!
   window.addEventListener('click', (e) => {
     if (Date.now() - (s.lastTouchTapTs || 0) < 500 || Date.now() - (s.lastTouchScrollTs || 0) < 400) return;
@@ -502,12 +540,13 @@
     }
   });
 
-  // Smooth Wheel Scrolling ONLY for Works Grid & List (yields cleanly to native Detail/Info/PDF scroll!)
+  // Smooth Wheel Scrolling ONLY for Works Grid & List on desktop (yields cleanly to native Detail/Info/PDF scroll!)
   window.addEventListener(
     'wheel',
     (e) => {
       if (s.pdfOpen || (e.target && e.target.closest && e.target.closest('#pdf-modal'))) return;
       if (s.loadingStage !== 'done' || s.route !== 'works') return;
+      if (s.usingNativeScroll) setNativeWorksScroll(false);
       e.preventDefault();
       const delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
       s.scrollTarget = Math.max(0, Math.min(s.scrollMax, s.scrollTarget + delta * 1.08));
@@ -515,17 +554,14 @@
     { passive: false }
   );
 
-  // Touch support: immediate gesture capture in Works/Home, clean tap vs scroll, flick momentum & ghost-click suppression
-  const TAP_SLOP_PX = 14;
-  const SCROLL_DEADZONE_PX = 7;
+  // Touch support:
+  // - Works Grid & List use native hardware-accelerated scrolling (#grid-scroll-layer & #list-layer)
+  //   so mobile swipes work seamlessly anywhere on cards or text at 120Hz!
+  // - Home 3D Swarm & 3D Liquid Studio use direct touch orbit + tap hit-testing.
+  const TAP_SLOP_PX = 16;
   let touchStartX = 0, touchStartY = 0, touchLastX = 0, touchLastY = 0;
-  let touchStartScroll = 0;
   let touchMoved = false;
-  let touchActiveInWorks = false;
-  let touchScrollingWorks = false;
   let touchStartTarget = null;
-  let touchVelY = 0;
-  let touchLastMoveTs = 0;
 
   function isTouchBlockedUI(target) {
     return !!(
@@ -540,8 +576,6 @@
     (e) => {
       if (!e.touches || e.touches.length !== 1) {
         touchMoved = true;
-        touchActiveInWorks = false;
-        touchScrollingWorks = false;
         return;
       }
       const t = e.touches[0];
@@ -549,28 +583,15 @@
       touchStartY = touchLastY = t.clientY;
       touchStartTarget = e.target;
       touchMoved = false;
-      touchActiveInWorks = false;
-      touchScrollingWorks = false;
-      touchVelY = 0;
-      touchLastMoveTs = performance.now();
 
       if ((s.loadingStage === 'hold' || s.loadingStage === 'loading') && !e.target.closest('button')) {
         s.isDraggingLiquid = true;
       } else if (s.route === 'home' && s.loadingStage === 'done' && !isTouchBlockedUI(e.target)) {
         s.isDraggingSwarm = true;
         s.swarmDragMoved = false;
-      } else if (
-        s.route === 'works' &&
-        s.loadingStage === 'done' &&
-        !s.pdfOpen &&
-        !s.stillModalOpen &&
-        !isTouchBlockedUI(e.target) &&
-        !(e.target && e.target.closest && e.target.closest('input'))
-      ) {
-        touchActiveInWorks = true;
-        // Freeze residual scroll momentum immediately on finger-down so both swipes and taps start cleanly
-        s.scrollTarget = s.scrollCurrent;
-        touchStartScroll = s.scrollCurrent;
+      } else if (s.route === 'works' && s.loadingStage === 'done' && !s.pdfOpen && !isTouchBlockedUI(e.target)) {
+        // Ensure native OS scrolling is enabled on hybrid touch laptops too
+        if (!s.usingNativeScroll) setNativeWorksScroll(true);
       }
     },
     { passive: true }
@@ -581,11 +602,9 @@
     (e) => {
       if (!e.touches || e.touches.length !== 1) return;
       const t = e.touches[0];
-      const now = performance.now();
       const dx = t.clientX - touchLastX;
       const dy = t.clientY - touchLastY;
-      const totalDy = t.clientY - touchStartY;
-      const totalDist = Math.hypot(t.clientX - touchStartX, totalDy);
+      const totalDist = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
 
       if (totalDist > TAP_SLOP_PX) touchMoved = true;
 
@@ -595,29 +614,15 @@
         s.liquidTargetPitch = Math.max(-1.2, Math.min(1.2, s.liquidTargetPitch + dy * 0.01));
       } else if (s.isDraggingSwarm) {
         if (e.cancelable) e.preventDefault();
-        if (totalDist > SCROLL_DEADZONE_PX) {
+        if (totalDist > 8) {
           s.swarmDragMoved = true;
           s.swarmTargetYaw += dx * 0.008;
           s.swarmTargetPitch = Math.max(-0.75, Math.min(0.75, s.swarmTargetPitch + dy * 0.006));
-        }
-      } else if (touchActiveInWorks && s.route === 'works' && !s.pdfOpen && s.loadingStage === 'done') {
-        // Claim gesture on the very first touchmove so iOS Safari / mobile browsers never hijack or cancel scroll
-        if (e.cancelable) e.preventDefault();
-        if (!touchScrollingWorks && (Math.abs(totalDy) > SCROLL_DEADZONE_PX || totalDist > 9)) {
-          touchScrollingWorks = true;
-          touchMoved = true;
-        }
-        if (touchScrollingWorks) {
-          s.scrollTarget = Math.max(0, Math.min(s.scrollMax, touchStartScroll - totalDy * 1.35));
-          const dtMs = Math.max(4, now - touchLastMoveTs);
-          const instVel = dy / dtMs; // px per ms
-          touchVelY = touchVelY * 0.4 + instVel * 0.6;
         }
       }
 
       touchLastX = t.clientX;
       touchLastY = t.clientY;
-      touchLastMoveTs = now;
     },
     { passive: false }
   );
@@ -625,58 +630,23 @@
   window.addEventListener(
     'touchend',
     (e) => {
-      const wasScrollingWorks = touchScrollingWorks;
       s.isDraggingLiquid = false;
       s.isDraggingSwarm = false;
-      touchActiveInWorks = false;
-      touchScrollingWorks = false;
 
-      if (wasScrollingWorks) {
-        s.lastTouchScrollTs = Date.now();
-        // Apply gentle inertial flick if finger lifted while still in motion
-        if (performance.now() - touchLastMoveTs < 100 && Math.abs(touchVelY) > 0.12) {
-          s.scrollTarget = Math.max(0, Math.min(s.scrollMax, s.scrollTarget - touchVelY * 180));
-        }
-        return;
-      }
-
-      if (!touchMoved && s.loadingStage === 'done' && !s.pdfOpen && !s.stillModalOpen) {
+      // Works Grid & List handle taps via crisp native click on #grid-scroll-layer / .list-row;
+      // only Home 3D Swarm needs direct touchend hit-testing.
+      if (!touchMoved && s.route === 'home' && s.loadingStage === 'done' && !s.pdfOpen && !s.stillModalOpen) {
         if (isTouchBlockedUI(touchStartTarget) || isTouchBlockedUI(e.target)) return;
-
         const changed = e.changedTouches && e.changedTouches[0];
         const tapX = changed ? changed.clientX : touchLastX;
         const tapY = changed ? changed.clientY : touchLastY;
-
-        if (s.route === 'home') {
-          let hitId = App.HomeSwarm.hitTest(tapX, tapY);
-          if (hitId === -1) hitId = App.HomeSwarm.hitTest(touchStartX, touchStartY);
-          const agent = hitId !== -1 ? App.HomeSwarm.getAgent(hitId) : null;
-          if (agent) {
-            s.lastTouchTapTs = Date.now();
-            if (e.cancelable) e.preventDefault();
-            openProject(agent.project);
-          }
-        } else if (s.route === 'works' && s.worksMode === 'grid') {
-          let hitIdx = App.Works.hitTestGrid(tapX, tapY, 22);
-          if (hitIdx === -1) hitIdx = App.Works.hitTestGrid(touchStartX, touchStartY, 22);
-          const cards = App.Works.getGridCards();
-          if (hitIdx !== -1 && cards[hitIdx]) {
-            s.lastTouchTapTs = Date.now();
-            if (e.cancelable) e.preventDefault();
-            openProject(cards[hitIdx].project);
-          }
-        } else if (s.route === 'works' && s.worksMode === 'list') {
-          let rowEl = touchStartTarget && touchStartTarget.closest ? touchStartTarget.closest('.list-row') : null;
-          if (!rowEl && document.elementFromPoint) {
-            const ptEl = document.elementFromPoint(tapX, tapY);
-            rowEl = ptEl && ptEl.closest ? ptEl.closest('.list-row') : null;
-          }
-          const proj = App.Works.getListProjectByRow(rowEl);
-          if (proj) {
-            s.lastTouchTapTs = Date.now();
-            if (e.cancelable) e.preventDefault();
-            openProject(proj);
-          }
+        let hitId = App.HomeSwarm.hitTest(tapX, tapY);
+        if (hitId === -1) hitId = App.HomeSwarm.hitTest(touchStartX, touchStartY);
+        const agent = hitId !== -1 ? App.HomeSwarm.getAgent(hitId) : null;
+        if (agent) {
+          s.lastTouchTapTs = Date.now();
+          if (e.cancelable) e.preventDefault();
+          openProject(agent.project);
         }
       }
     },
@@ -686,8 +656,6 @@
   window.addEventListener('touchcancel', () => {
     s.isDraggingLiquid = false;
     s.isDraggingSwarm = false;
-    touchActiveInWorks = false;
-    touchScrollingWorks = false;
     touchMoved = true;
   });
 
@@ -810,10 +778,19 @@
     s.smoothPointerX += (s.pointerNormX - s.smoothPointerX) * Math.min(1, dt * 6);
     s.smoothPointerY += (s.pointerNormY - s.smoothPointerY) * Math.min(1, dt * 6);
 
-    // Virtual inertial scroll update (Works)
+    // Scroll update (Works): 1:1 native OS scrollTop on mobile/touch, silky inertial lerp on desktop wheel
     const prevScroll = s.scrollCurrent;
-    const scrollLerp = 1 - Math.exp(-8.8 * dt);
-    s.scrollCurrent += (s.scrollTarget - s.scrollCurrent) * scrollLerp;
+    if (s.route === 'works' && s.usingNativeScroll) {
+      const scroller = s.worksMode === 'grid' ? gridScrollLayer : listLayerEl;
+      if (scroller) {
+        const clamped = Math.max(0, Math.min(s.scrollMax, scroller.scrollTop));
+        s.scrollCurrent = clamped;
+        s.scrollTarget = clamped;
+      }
+    } else {
+      const scrollLerp = 1 - Math.exp(-8.8 * dt);
+      s.scrollCurrent += (s.scrollTarget - s.scrollCurrent) * scrollLerp;
+    }
     const rawVel = (s.scrollCurrent - prevScroll) / (dt * 60);
     s.scrollVel += (rawVel - s.scrollVel) * Math.min(1, dt * 16);
 

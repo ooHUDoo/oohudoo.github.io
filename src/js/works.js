@@ -5,9 +5,12 @@
 App.Works = (() => {
   let gridCards = [];
   let listRowsData = [];
+  let gridScrollLayer, gridScrollSpacer;
   let listLayer, listTrack;
 
   function init() {
+    gridScrollLayer = document.getElementById('grid-scroll-layer');
+    gridScrollSpacer = document.getElementById('grid-scroll-spacer');
     listLayer = document.getElementById('list-layer');
     listTrack = document.getElementById('list-track');
 
@@ -69,12 +72,17 @@ App.Works = (() => {
       };
     });
 
+    let maxY = H;
+    gridCards.forEach((c) => {
+      maxY = Math.max(maxY, c.cy + c.h * 0.5 + 190);
+    });
+    const gridScrollMax = Math.max(0, maxY - H);
+    if (gridScrollSpacer) {
+      gridScrollSpacer.style.height = `${Math.ceil(gridScrollMax + H)}px`;
+    }
+
     if (s.route === 'works' && s.worksMode === 'grid') {
-      let maxY = H;
-      gridCards.forEach((c) => {
-        maxY = Math.max(maxY, c.cy + c.h * 0.5 + 190);
-      });
-      s.scrollMax = Math.max(0, maxY - H);
+      s.scrollMax = gridScrollMax;
       s.scrollTarget = Math.min(s.scrollTarget, s.scrollMax);
       s.scrollCurrent = Math.min(s.scrollCurrent, s.scrollMax);
     }
@@ -384,7 +392,11 @@ App.Works = (() => {
     const s = App.state;
     if (s.route !== 'works' || s.worksMode !== 'list') return;
 
-    listTrack.style.transform = `translate3d(0, ${-s.scrollCurrent.toFixed(2)}px, 0)`;
+    if (s.usingNativeScroll) {
+      if (listTrack.style.transform) listTrack.style.transform = '';
+    } else {
+      listTrack.style.transform = `translate3d(0, ${-s.scrollCurrent.toFixed(2)}px, 0)`;
+    }
 
     const H = s.height;
     const gain = s.listWaveInertia;
