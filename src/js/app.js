@@ -54,6 +54,7 @@
     }
 
     s.route = nextRoute;
+    document.documentElement.dataset.route = nextRoute;
     document.body.dataset.route = nextRoute;
     document.body.classList.toggle('allow-select', nextRoute === 'detail' || nextRoute === 'info');
 
@@ -458,7 +459,7 @@
 
   window.addEventListener('mousedown', (e) => {
     if (s.pdfOpen) return;
-    if (e.target.closest('button, input, .top-bar, .optics-wrap, #pdf-modal')) return;
+    if (e.target.closest('button, input, .top-bar__capsule, .optics-toggle, .optics-panel, #pdf-modal')) return;
     if (s.loadingStage === 'hold' || s.loadingStage === 'loading') {
       s.isDraggingLiquid = true;
       s.dragLastX = e.clientX;
@@ -478,9 +479,9 @@
 
   // Click on Home Swarm card OR Works Grid card opens full Director Detail Page!
   window.addEventListener('click', (e) => {
-    if (Date.now() - (s.lastTouchTapTs || 0) < 500) return;
+    if (Date.now() - (s.lastTouchTapTs || 0) < 500 || Date.now() - (s.lastTouchScrollTs || 0) < 400) return;
     if (s.loadingStage !== 'done' || s.stillModalOpen || s.pdfOpen) return;
-    if (e.target.closest('.top-bar__capsule, .optics-wrap, #home-hud button, #detail-view, #info-view, #still-modal, #pdf-modal')) return;
+    if (e.target.closest('.top-bar__capsule, .optics-toggle, .optics-panel, #home-hud button, #detail-view, #info-view, #still-modal, #pdf-modal')) return;
 
     if (s.route === 'home') {
       if (s.swarmDragMoved) {
@@ -514,11 +515,13 @@
     { passive: false }
   );
 
-  // Touch support: clean tap vs scroll discrimination, native-feel flick momentum & ghost-click suppression
-  const TAP_SLOP_PX = 16;
-  const SCROLL_DEADZONE_PX = 10;
+  // Touch support: immediate gesture capture in Works/Home, clean tap vs scroll, flick momentum & ghost-click suppression
+  const TAP_SLOP_PX = 14;
+  const SCROLL_DEADZONE_PX = 7;
   let touchStartX = 0, touchStartY = 0, touchLastX = 0, touchLastY = 0;
+  let touchStartScroll = 0;
   let touchMoved = false;
+  let touchActiveInWorks = false;
   let touchScrollingWorks = false;
   let touchStartTarget = null;
   let touchVelY = 0;
@@ -528,7 +531,7 @@
     return !!(
       target &&
       target.closest &&
-      target.closest('.top-bar__capsule, .optics-wrap, #home-hud button, #detail-view, #info-view, #still-modal, #pdf-modal')
+      target.closest('.top-bar__capsule, .optics-toggle, .optics-panel, #home-hud button, #detail-view, #info-view, #still-modal, #pdf-modal')
     );
   }
 
@@ -537,6 +540,7 @@
     (e) => {
       if (!e.touches || e.touches.length !== 1) {
         touchMoved = true;
+        touchActiveInWorks = false;
         touchScrollingWorks = false;
         return;
       }
@@ -545,6 +549,7 @@
       touchStartY = touchLastY = t.clientY;
       touchStartTarget = e.target;
       touchMoved = false;
+      touchActiveInWorks = false;
       touchScrollingWorks = false;
       touchVelY = 0;
       touchLastMoveTs = performance.now();
@@ -554,9 +559,18 @@
       } else if (s.route === 'home' && s.loadingStage === 'done' && !isTouchBlockedUI(e.target)) {
         s.isDraggingSwarm = true;
         s.swarmDragMoved = false;
-      } else if (s.route === 'works' && s.loadingStage === 'done' && !s.pdfOpen && !isTouchBlockedUI(e.target)) {
-        // Freeze residual scroll momentum immediately on finger-down so taps land accurately on the touched item
+      } else if (
+        s.route === 'works' &&
+        s.loadingStage === 'done' &&
+        !s.pdfOpen &&
+        !s.stillModalOpen &&
+        !isTouchBlockedUI(e.target) &&
+        !(e.target && e.target.closest && e.target.closest('input'))
+      ) {
+        touchActiveInWorks = true;
+        // Freeze residual scroll momentum immediately on finger-down so both swipes and taps start cleanly
         s.scrollTarget = s.scrollCurrent;
+        touchStartScroll = s.scrollCurrent;
       }
     },
     { passive: true }
@@ -570,38 +584,34 @@
       const now = performance.now();
       const dx = t.clientX - touchLastX;
       const dy = t.clientY - touchLastY;
-      const totalDist = Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY);
+      const totalDy = t.clientY - touchStartY;
+      const totalDist = Math.hypot(t.clientX - touchStartX, totalDy);
 
       if (totalDist > TAP_SLOP_PX) touchMoved = true;
 
       if (s.isDraggingLiquid) {
-        if (totalDist > 6) e.preventDefault();
+        if (e.cancelable) e.preventDefault();
         s.liquidTargetYaw += dx * 0.01;
         s.liquidTargetPitch = Math.max(-1.2, Math.min(1.2, s.liquidTargetPitch + dy * 0.01));
       } else if (s.isDraggingSwarm) {
+        if (e.cancelable) e.preventDefault();
         if (totalDist > SCROLL_DEADZONE_PX) {
-          e.preventDefault();
           s.swarmDragMoved = true;
           s.swarmTargetYaw += dx * 0.008;
           s.swarmTargetPitch = Math.max(-0.75, Math.min(0.75, s.swarmTargetPitch + dy * 0.006));
         }
-      } else if (
-        !s.pdfOpen &&
-        s.route === 'works' &&
-        s.loadingStage === 'done' &&
-        !isTouchBlockedUI(touchStartTarget) &&
-        !(touchStartTarget && touchStartTarget.closest && touchStartTarget.closest('input'))
-      ) {
-        if (!touchScrollingWorks && totalDist > SCROLL_DEADZONE_PX) {
+      } else if (touchActiveInWorks && s.route === 'works' && !s.pdfOpen && s.loadingStage === 'done') {
+        // Claim gesture on the very first touchmove so iOS Safari / mobile browsers never hijack or cancel scroll
+        if (e.cancelable) e.preventDefault();
+        if (!touchScrollingWorks && (Math.abs(totalDy) > SCROLL_DEADZONE_PX || totalDist > 9)) {
           touchScrollingWorks = true;
           touchMoved = true;
         }
         if (touchScrollingWorks) {
-          e.preventDefault();
-          s.scrollTarget = Math.max(0, Math.min(s.scrollMax, s.scrollTarget - dy * 1.35));
+          s.scrollTarget = Math.max(0, Math.min(s.scrollMax, touchStartScroll - totalDy * 1.35));
           const dtMs = Math.max(4, now - touchLastMoveTs);
           const instVel = dy / dtMs; // px per ms
-          touchVelY = touchVelY * 0.45 + instVel * 0.55;
+          touchVelY = touchVelY * 0.4 + instVel * 0.6;
         }
       }
 
@@ -618,12 +628,14 @@
       const wasScrollingWorks = touchScrollingWorks;
       s.isDraggingLiquid = false;
       s.isDraggingSwarm = false;
+      touchActiveInWorks = false;
       touchScrollingWorks = false;
 
       if (wasScrollingWorks) {
+        s.lastTouchScrollTs = Date.now();
         // Apply gentle inertial flick if finger lifted while still in motion
-        if (performance.now() - touchLastMoveTs < 90 && Math.abs(touchVelY) > 0.12) {
-          s.scrollTarget = Math.max(0, Math.min(s.scrollMax, s.scrollTarget - touchVelY * 165));
+        if (performance.now() - touchLastMoveTs < 100 && Math.abs(touchVelY) > 0.12) {
+          s.scrollTarget = Math.max(0, Math.min(s.scrollMax, s.scrollTarget - touchVelY * 180));
         }
         return;
       }
@@ -674,6 +686,7 @@
   window.addEventListener('touchcancel', () => {
     s.isDraggingLiquid = false;
     s.isDraggingSwarm = false;
+    touchActiveInWorks = false;
     touchScrollingWorks = false;
     touchMoved = true;
   });

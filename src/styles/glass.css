@@ -579,11 +579,17 @@ body[data-chrome="dark"] #cursor-root.is-ui-hover .cursor-ring {
 .optics-wrap.is-visible {
   opacity: 1;
   transform: translateY(0);
+  pointer-events: none;
+}
+
+.optics-wrap.is-visible .optics-toggle {
   pointer-events: auto;
 }
 
 body[data-route="detail"] .optics-wrap,
-body[data-route="info"] .optics-wrap {
+body[data-route="info"] .optics-wrap,
+body[data-route="detail"] .optics-wrap .optics-toggle,
+body[data-route="info"] .optics-wrap .optics-toggle {
   opacity: 0;
   pointer-events: none;
 }

@@ -353,7 +353,7 @@ App.Works = (() => {
       });
 
       btn.addEventListener('click', () => {
-        if (Date.now() - (s.lastTouchTapTs || 0) < 500) return;
+        if (Date.now() - (s.lastTouchTapTs || 0) < 500 || Date.now() - (s.lastTouchScrollTs || 0) < 400) return;
         if (onSelectProject) onSelectProject(proj);
       });
 
