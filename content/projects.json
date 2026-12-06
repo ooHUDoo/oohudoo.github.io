@@ -9853,6 +9853,105 @@
             }
           }
         ]
+      },
+      {
+        "type": "cast",
+        "index": "CREDITS / CAST & CREW",
+        "heading": {
+          "zh": "演职人员表",
+          "en": "Cast & Crew"
+        },
+        "groups": [
+          {
+            "num": "01",
+            "title": {
+              "zh": "导演组",
+              "en": "Direction & Show Team"
+            },
+            "unit": "NOFF",
+            "members": [
+              {
+                "role": { "zh": "总导演", "en": "CHIEF DIRECTOR" },
+                "name": "KANES",
+                "highlight": true
+              },
+              {
+                "role": { "zh": "舞台导演", "en": "STAGE DIRECTOR" },
+                "name": "夏天"
+              },
+              {
+                "role": { "zh": "视觉导演", "en": "VISUAL DIRECTOR" },
+                "name": "HUD陈喆",
+                "highlight": true
+              },
+              {
+                "role": { "zh": "现场播控", "en": "LIVE PLAYBACK & CONTROL" },
+                "name": "吴琦｜Double"
+              },
+              {
+                "role": { "zh": "灯光", "en": "LIGHTING" },
+                "name": "大白"
+              },
+              {
+                "role": { "zh": "导播", "en": "LIVE BROADCAST DIRECTOR" },
+                "name": "翟闯"
+              },
+              {
+                "role": { "zh": "商务", "en": "BUSINESS & PRODUCTION" },
+                "name": "MISA"
+              },
+              {
+                "role": { "zh": "舞台助理", "en": "STAGE ASSISTANT" },
+                "name": "4-KING"
+              },
+              {
+                "role": { "zh": "导演助理", "en": "ASSISTANT DIRECTOR" },
+                "name": "汪毛毛"
+              },
+              {
+                "role": { "zh": "舞台设计", "en": "STAGE DESIGN" },
+                "name": "ì"
+              }
+            ]
+          },
+          {
+            "num": "02",
+            "title": {
+              "zh": "音乐组",
+              "en": "Music Team"
+            },
+            "members": [
+              {
+                "role": { "zh": "音乐总监", "en": "MUSIC DIRECTOR" },
+                "name": "BINGO"
+              },
+              {
+                "role": { "zh": "PGM", "en": "PGM" },
+                "name": "KEST"
+              },
+              {
+                "role": { "zh": "鼓手", "en": "DRUMS" },
+                "name": "徐彬可"
+              },
+              {
+                "role": { "zh": "管乐", "en": "BRASS & WINDS" },
+                "name": "杨源煜Billy"
+              },
+              {
+                "role": { "zh": "吉他手", "en": "GUITAR" },
+                "name": "Nick-曾令伟"
+              },
+              {
+                "role": { "zh": "键盘手", "en": "KEYBOARDS" },
+                "name": "段柏翥"
+              },
+              {
+                "role": { "zh": "贝斯手", "en": "BASS" },
+                "name": "达力（鸿泽）"
+              }
+            ]
+          }
+        ]
       }
     ],
     "awards": [],

@@ -5987,6 +5987,97 @@ App.Detail = (() => {
           blocksWrap.appendChild(createMothArchiveBlock(block));
           break;
         }
+        case 'cast': {
+          const groups = (block.groups || []).filter((g) => g && Array.isArray(g.members) && g.members.length);
+          if (!groups.length) break;
+          const sec = document.createElement('section');
+          sec.className = 'ed-block ed-cast';
+          const headText = App.loc(block.heading);
+          if (block.index || headText) {
+            const head = document.createElement('div');
+            head.className = 'ed-chapter-head';
+            if (block.index) {
+              const idx = document.createElement('div');
+              idx.className = 'ed-index';
+              idx.textContent = block.index;
+              head.appendChild(idx);
+            }
+            if (headText) {
+              const h = document.createElement('h2');
+              h.className = 'ed-heading';
+              h.textContent = headText;
+              head.appendChild(h);
+            }
+            sec.appendChild(head);
+          }
+
+          const wrap = document.createElement('div');
+          wrap.className = 'cast-groups';
+          wrap.style.setProperty('--cast-cols', String(Math.min(2, groups.length)));
+
+          groups.forEach((grp, gIdx) => {
+            const card = document.createElement('div');
+            card.className = 'cast-group';
+
+            const gHead = document.createElement('div');
+            gHead.className = 'cast-group__head';
+
+            const gLeft = document.createElement('div');
+            gLeft.className = 'cast-group__title-wrap';
+            const gNum = document.createElement('span');
+            gNum.className = 'cast-group__num';
+            gNum.textContent = grp.num || String(gIdx + 1).padStart(2, '0');
+            const gTitle = document.createElement('h3');
+            gTitle.className = 'cast-group__title';
+            gTitle.textContent = App.loc(grp.title);
+            gLeft.append(gNum, gTitle);
+
+            const gRight = document.createElement('div');
+            gRight.className = 'cast-group__meta';
+            const unitText = App.loc(grp.unit);
+            if (unitText) {
+              const unitPill = document.createElement('span');
+              unitPill.className = 'cast-group__unit';
+              unitPill.textContent = unitText;
+              gRight.appendChild(unitPill);
+            }
+            const cnt = document.createElement('span');
+            cnt.className = 'cast-group__count';
+            cnt.textContent = String(grp.members.length).padStart(2, '0');
+            gRight.appendChild(cnt);
+
+            gHead.append(gLeft, gRight);
+            card.appendChild(gHead);
+
+            const roster = document.createElement('div');
+            roster.className = 'cast-roster';
+            grp.members.forEach((m) => {
+              const roleText = App.loc(m.role);
+              const nameText = App.loc(m.name);
+              if (!roleText && !nameText) return;
+              const cell = document.createElement('div');
+              cell.className = 'cast-member' + (m.highlight ? ' cast-member--highlight' : '');
+
+              const roleEl = document.createElement('div');
+              roleEl.className = 'cast-member__role';
+              roleEl.textContent = roleText;
+
+              const nameEl = document.createElement('div');
+              nameEl.className = 'cast-member__name';
+              nameEl.textContent = nameText;
+
+              cell.append(roleEl, nameEl);
+              roster.appendChild(cell);
+            });
+
+            card.appendChild(roster);
+            wrap.appendChild(card);
+          });
+
+          sec.appendChild(wrap);
+          blocksWrap.appendChild(sec);
+          break;
+        }
         case 'workflow': {
           const steps = (block.steps || []).filter((st) => st && (st.num || App.loc(st.title) || App.loc(st.desc)));
           if (!steps.length) break;

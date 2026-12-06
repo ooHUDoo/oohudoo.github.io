@@ -1590,6 +1590,170 @@ body[data-lang="zh"] .ed-statement__text {
   gap: clamp(24px, 3.6vw, 48px);
 }
 
+/* ---------- BLOCK: CAST & CREW CREDITS MATRIX (演职人员表) ---------- */
+.cast-groups {
+  display: grid;
+  grid-template-columns: repeat(var(--cast-cols, 2), minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 28px);
+  align-items: start;
+}
+
+.cast-group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(22px, 2.6vw, 32px);
+  border-radius: 18px;
+  background: var(--d-surface);
+  border: 1px solid var(--d-hairline);
+  box-shadow: var(--d-card-shadow);
+}
+
+.cast-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--d-hairline);
+}
+
+.cast-group__title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cast-group__num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--d-accent);
+  flex-shrink: 0;
+}
+
+#detail-view[data-theme="light"] .cast-group__num {
+  color: var(--d-ink);
+}
+
+.cast-group__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--d-ink);
+}
+
+.cast-group__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cast-group__unit {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--d-badge-bg);
+  border: 1px solid var(--d-hairline);
+  color: var(--d-ink);
+}
+
+.cast-group__count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--d-muted);
+}
+
+.cast-roster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+
+.cast-member {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--d-hairline);
+  transition: border-color 0.22s ease, background 0.22s ease;
+}
+
+#detail-view[data-theme="light"] .cast-member {
+  background: rgba(13, 15, 12, 0.025);
+}
+
+.cast-member--highlight {
+  background: linear-gradient(135deg, rgba(197, 247, 28, 0.09), rgba(197, 247, 28, 0.02));
+  border-color: rgba(197, 247, 28, 0.34);
+}
+
+#detail-view[data-theme="light"] .cast-member--highlight {
+  background: linear-gradient(135deg, rgba(13, 15, 12, 0.075), rgba(13, 15, 12, 0.02));
+  border-color: rgba(13, 15, 12, 0.3);
+}
+
+.cast-member__role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--d-muted);
+}
+
+.cast-member--highlight .cast-member__role {
+  color: var(--d-accent);
+  font-weight: 600;
+}
+
+.cast-member--highlight .cast-member__role::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--d-accent);
+  flex-shrink: 0;
+}
+
+.cast-member__name {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.25vw, 1.08rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--d-ink);
+  word-break: break-word;
+}
+
+@media (max-width: 560px) {
+  .cast-group {
+    padding: 18px 16px;
+    gap: 16px;
+  }
+  .cast-roster {
+    gap: 8px 10px;
+  }
+  .cast-member {
+    padding: 10px 11px;
+  }
+}
+
 /* ---------- BLOCK: PRODUCTION WORKFLOW PIPELINE ---------- */
 .wf-grid {
   display: grid;
@@ -7386,6 +7550,7 @@ body[data-lang="zh"] .ed-statement__text {
   .ed-asym--70-30,
   .ed-asym--35-65,
   .ed-sticky-split,
+  .cast-groups,
   .ost-stage,
   .compare-split-grid,
   .sc-foot-bottom,
