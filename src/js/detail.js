@@ -6017,7 +6017,7 @@ App.Detail = (() => {
 
           groups.forEach((grp, gIdx) => {
             const card = document.createElement('div');
-            card.className = 'cast-group';
+            card.className = 'cast-group' + (grp.wide ? ' cast-group--wide' : '');
 
             const gHead = document.createElement('div');
             gHead.className = 'cast-group__head';
@@ -6054,19 +6054,35 @@ App.Detail = (() => {
             grp.members.forEach((m) => {
               const roleText = App.loc(m.role);
               const nameText = App.loc(m.name);
+              const subText = App.loc(m.sub);
               if (!roleText && !nameText) return;
               const cell = document.createElement('div');
-              cell.className = 'cast-member' + (m.highlight ? ' cast-member--highlight' : '');
+              cell.className =
+                'cast-member' +
+                (m.highlight ? ' cast-member--highlight' : '') +
+                (m.wide ? ' cast-member--wide' : '');
 
-              const roleEl = document.createElement('div');
-              roleEl.className = 'cast-member__role';
-              roleEl.textContent = roleText;
+              if (roleText) {
+                const roleEl = document.createElement('div');
+                roleEl.className = 'cast-member__role';
+                roleEl.textContent = roleText;
+                cell.appendChild(roleEl);
+              }
 
-              const nameEl = document.createElement('div');
-              nameEl.className = 'cast-member__name';
-              nameEl.textContent = nameText;
+              if (nameText) {
+                const nameEl = document.createElement('div');
+                nameEl.className = 'cast-member__name';
+                nameEl.textContent = nameText;
+                cell.appendChild(nameEl);
+              }
 
-              cell.append(roleEl, nameEl);
+              if (subText) {
+                const subEl = document.createElement('div');
+                subEl.className = 'cast-member__sub';
+                subEl.textContent = subText;
+                cell.appendChild(subEl);
+              }
+
               roster.appendChild(cell);
             });
 

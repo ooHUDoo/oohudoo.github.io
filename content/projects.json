@@ -11395,6 +11395,215 @@
             }
           }
         ]
+      },
+      {
+        "type": "cast",
+        "index": "CREDITS / CAST & PRODUCTION",
+        "heading": {
+          "zh": "演出阵容与制作演职表",
+          "en": "Cast, Production Crew & Partners"
+        },
+        "groups": [
+          {
+            "num": "01",
+            "title": {
+              "zh": "倾力演出 · WUUHAA兄弟团",
+              "en": "Featured Cast · WUUHAA Brothers"
+            },
+            "unit": "MAIN CAST",
+            "members": [
+              {
+                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "name": "邓超",
+                "sub": "邓超的小伙伴们"
+              },
+              {
+                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "name": "陈赫",
+                "sub": "CHENHE STUDIO / 陈赫工作室"
+              },
+              {
+                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "name": "鹿晗",
+                "sub": "鹿晗工作室 / LUHAN STUDIO"
+              },
+              {
+                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "name": "范志毅"
+              },
+              {
+                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "name": "宝石Gem",
+                "sub": "easyent. 壹枝花"
+              },
+              {
+                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "name": "王勉",
+                "sub": "MIAN STUDIO"
+              }
+            ]
+          },
+          {
+            "num": "02",
+            "title": {
+              "zh": "倾力演出 · WUUHAA好友团",
+              "en": "Featured Cast · WUUHAA Friends"
+            },
+            "unit": "GUESTS",
+            "members": [
+              {
+                "role": { "zh": "WUUHAA好友团", "en": "WUUHAA FRIENDS" },
+                "name": "回春丹",
+                "sub": "HCD"
+              },
+              {
+                "role": { "zh": "WUUHAA好友团", "en": "WUUHAA FRIENDS" },
+                "name": "池忍"
+              },
+              {
+                "role": { "zh": "WUUHAA好友团", "en": "WUUHAA FRIENDS" },
+                "name": "陆虎",
+                "sub": "LT STUDIO"
+              },
+              {
+                "role": { "zh": "WUUHAA好友团", "en": "WUUHAA FRIENDS" },
+                "name": "队长YoungCaptain",
+                "sub": "队长团队"
+              },
+              {
+                "role": { "zh": "WUUHAA好友团", "en": "WUUHAA FRIENDS" },
+                "name": "金志文",
+                "sub": "金志文工作室 J.Z.W STUDIO / 金志文音乐工作室"
+              }
+            ]
+          },
+          {
+            "num": "03",
+            "title": {
+              "zh": "演职团队",
+              "en": "Production & Show Crew"
+            },
+            "wide": true,
+            "members": [
+              {
+                "role": { "zh": "舞台导演团队", "en": "STAGE DIRECTION TEAM" },
+                "name": "NOTF™",
+                "highlight": true
+              },
+              {
+                "role": { "zh": "舞台灯光团队", "en": "STAGE LIGHTING TEAM" },
+                "name": "SLAP"
+              },
+              {
+                "role": { "zh": "演出VJ团队", "en": "LIVE VJ & VISUAL TEAM" },
+                "name": "0811 VISION"
+              },
+              {
+                "role": { "zh": "音乐制作", "en": "MUSIC PRODUCTION" },
+                "name": "HSH (#HUSTLEHARD#) 成都哈搜哈音乐团队",
+                "sub": "special thanks to 老舅"
+              },
+              {
+                "role": { "zh": "现场乐队", "en": "LIVE BAND" },
+                "name": "金志文乐队",
+                "sub": "special thanks to 志文哥"
+              },
+              {
+                "role": { "zh": "PA团队", "en": "PA SOUND TEAM" },
+                "name": "MaxTeam",
+                "sub": "special thanks to 鹿哥"
+              },
+              {
+                "role": { "zh": "舞蹈团队", "en": "DANCE TEAM" },
+                "name": "S.T.C. (Saint The Crown)"
+              },
+              {
+                "role": { "zh": "舞台舞美", "en": "STAGE DESIGN & SCENICS" },
+                "name": "PPG 完美演出"
+              },
+              {
+                "role": { "zh": "导摄团队", "en": "BROADCAST & CAMERA TEAM" },
+                "name": "DMG 莱谷文化"
+              },
+              {
+                "role": { "zh": "宣传推广团队", "en": "PUBLICITY & PROMOTION" },
+                "name": "三逸传媒 (SANYI MEDIA)"
+              },
+              {
+                "role": { "zh": "落地执行及制片保障", "en": "ON-SITE EXECUTION & PRODUCTION" },
+                "name": "杭州睿励文化传媒有限公司"
+              },
+              {
+                "role": { "zh": "互动置景及道具", "en": "INTERACTIVE SCENICS & PROPS" },
+                "name": "SY·CG 南京宿元文化传媒有限公司"
+              },
+              {
+                "role": { "zh": "安保团队", "en": "SECURITY TEAM" },
+                "name": "南京市保安服务有限公司大厂分公司"
+              },
+              {
+                "role": { "zh": "救援保障", "en": "RESCUE & SAFETY SUPPORT" },
+                "name": "BSR 南京青蓝救援服务有限公司"
+              },
+              {
+                "role": { "zh": "志愿者团队", "en": "VOLUNTEER TEAM" },
+                "name": "鸣、門",
+                "sub": "感谢全场646位志愿者的辛勤劳动！"
+              },
+              {
+                "role": { "zh": "保洁团队", "en": "CLEANING & VENUE CARE" },
+                "name": "感谢全场198位保洁人员的辛勤劳动！"
+              }
+            ]
+          },
+          {
+            "num": "04",
+            "title": {
+              "zh": "支持及合作单位",
+              "en": "Supporting Units & Partners"
+            },
+            "wide": true,
+            "members": [
+              {
+                "role": { "zh": "场地支持单位", "en": "VENUE SUPPORT" },
+                "name": "iN 音你文化"
+              },
+              {
+                "role": { "zh": "交通接驳支持单位", "en": "SHUTTLE & TRANSIT SUPPORT" },
+                "name": "南京江北新区公交客运有限公司\n南京扬子浦口公交客运有限公司"
+              },
+              {
+                "role": { "zh": "医疗救援支持单位", "en": "MEDICAL & EMERGENCY SUPPORT" },
+                "name": "江北院区（南京鼓楼医院集团江北国际医院）\n南京医科大学第四附属医院\n南京市浦口人民医院 / 江苏省人民医院浦口分院\n南京江北新区公共卫生服务中心"
+              },
+              {
+                "role": { "zh": "票务独家代理", "en": "EXCLUSIVE TICKETING PARTNER" },
+                "name": "大麦"
+              },
+              {
+                "role": { "zh": "资源支持合作伙伴", "en": "RESOURCE & BRAND PARTNERS" },
+                "name": "高德打车\n三森万物 (SENSEWOOD)\nFLORACARE 百花萃\nheir COSMETICS\n华熙生物 × MedRepair 米蓓尔\n华熙生物 × Bio-MESO 肌活"
+              },
+              {
+                "role": { "zh": "特别鸣谢", "en": "SPECIAL THANKS" },
+                "name": "腾讯视频\niQIYI 爱奇艺"
+              },
+              {
+                "role": { "zh": "联合主办及承办方", "en": "CO-HOST & ORGANIZER" },
+                "name": "Seek Institute（找·理想·文化）"
+              },
+              {
+                "role": { "zh": "制作方", "en": "PRODUCER" },
+                "name": "合心传媒 (HEXIN MEDIA)"
+              },
+              {
+                "role": { "zh": "出品方及主办方", "en": "PRESENTER & HOST" },
+                "name": "蓝天下传媒集团 (BLUE SKY MEDIA GROUP)",
+                "highlight": true
+              }
+            ]
+          }
+        ]
       }
     ],
     "awards": [],
