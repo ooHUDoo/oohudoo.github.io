@@ -6754,7 +6754,7 @@
   },
   {
     "id": "music-pie-2024",
-    "en": "CHINA NEW MUSIC RANKING AWARDS CEREMONY 2023",
+    "en": "CHINA NEW MUSIC RANKING AWARDS CEREMONY 2024",
     "zh": "中国新音乐排行榜颁奖盛典 2024",
     "year": 2024,
     "cat": "exp",
@@ -9856,100 +9856,686 @@
       },
       {
         "type": "cast",
-        "index": "CREDITS / CAST & CREW",
+        "compact": true,
+        "index": "CREDITS / FULL CAST & CREW",
         "heading": {
-          "zh": "演职人员表",
-          "en": "Cast & Crew"
+          "zh": "完整演职人员表",
+          "en": "Full Cast & Production Credits"
         },
         "groups": [
           {
             "num": "01",
             "title": {
-              "zh": "导演组",
-              "en": "Direction & Show Team"
+              "zh": "主办单位",
+              "en": "Presenter"
             },
-            "unit": "NOFF",
+            "unit": "上海美景演艺有限公司",
             "members": [
               {
-                "role": { "zh": "总导演", "en": "CHIEF DIRECTOR" },
-                "name": "KANES",
-                "highlight": true
+                "role": {
+                  "zh": "负责人",
+                  "en": "HEAD"
+                },
+                "name": "朱剑 · Tracy Tang"
               },
               {
-                "role": { "zh": "舞台导演", "en": "STAGE DIRECTOR" },
-                "name": "夏天"
+                "role": {
+                  "zh": "总统筹",
+                  "en": "EXEC. PRODUCER"
+                },
+                "name": "浦田"
               },
               {
-                "role": { "zh": "视觉导演", "en": "VISUAL DIRECTOR" },
-                "name": "HUD陈喆",
-                "highlight": true
+                "role": {
+                  "zh": "后勤保障",
+                  "en": "LOGISTICS"
+                },
+                "name": "Sullivan · House"
               },
               {
-                "role": { "zh": "现场播控", "en": "LIVE PLAYBACK & CONTROL" },
-                "name": "吴琦｜Double"
+                "role": {
+                  "zh": "安全管理",
+                  "en": "SAFETY"
+                },
+                "name": "徐俊"
               },
               {
-                "role": { "zh": "灯光", "en": "LIGHTING" },
-                "name": "大白"
-              },
-              {
-                "role": { "zh": "导播", "en": "LIVE BROADCAST DIRECTOR" },
-                "name": "翟闯"
-              },
-              {
-                "role": { "zh": "商务", "en": "BUSINESS & PRODUCTION" },
-                "name": "MISA"
-              },
-              {
-                "role": { "zh": "舞台助理", "en": "STAGE ASSISTANT" },
-                "name": "4-KING"
-              },
-              {
-                "role": { "zh": "导演助理", "en": "ASSISTANT DIRECTOR" },
-                "name": "汪毛毛"
-              },
-              {
-                "role": { "zh": "舞台设计", "en": "STAGE DESIGN" },
-                "name": "ì"
+                "role": {
+                  "zh": "文书及物资",
+                  "en": "ADMIN & PROPS"
+                },
+                "name": "唐嘉琪 · 陈家乐"
               }
             ]
           },
           {
             "num": "02",
             "title": {
+              "zh": "艺人经纪与造型",
+              "en": "Management & Styling"
+            },
+            "unit": "YU studio · 国薇形象设计工作室 · C3 studio",
+            "members": [
+              {
+                "role": {
+                  "zh": "巡演经理",
+                  "en": "TOUR MANAGER"
+                },
+                "name": "Yancey"
+              },
+              {
+                "role": {
+                  "zh": "经纪人",
+                  "en": "MANAGER"
+                },
+                "name": "黄奕钧"
+              },
+              {
+                "role": {
+                  "zh": "执行经纪",
+                  "en": "EXEC. MANAGER"
+                },
+                "name": "雪纯"
+              },
+              {
+                "role": {
+                  "zh": "执行助理",
+                  "en": "ASSISTANT"
+                },
+                "name": "刘璟仪"
+              },
+              {
+                "role": {
+                  "zh": "摄像",
+                  "en": "VIDEOGRAPHER"
+                },
+                "name": "陈祥鹏"
+              },
+              {
+                "role": {
+                  "zh": "化妆团队",
+                  "en": "MAKEUP"
+                },
+                "name": "国薇 · 罗晓萍"
+              },
+              {
+                "role": {
+                  "zh": "造型",
+                  "en": "STYLING"
+                },
+                "name": "大楚（C3 studio）"
+              },
+              {
+                "role": {
+                  "zh": "造型助理",
+                  "en": "STYLE ASST."
+                },
+                "name": "泰 · 小p"
+              }
+            ]
+          },
+          {
+            "num": "03",
+            "title": {
+              "zh": "导演组",
+              "en": "Direction & Visuals"
+            },
+            "unit": "NOFFSTUDIO",
+            "members": [
+              {
+                "role": {
+                  "zh": "总导演",
+                  "en": "CHIEF DIRECTOR"
+                },
+                "name": "KANES 尤曜铭",
+                "highlight": true
+              },
+              {
+                "role": {
+                  "zh": "总制片",
+                  "en": "PRODUCER"
+                },
+                "name": "MISA 庄佳禾"
+              },
+              {
+                "role": {
+                  "zh": "执行导演",
+                  "en": "EXEC. DIRECTOR"
+                },
+                "name": "XIA 夏天"
+              },
+              {
+                "role": {
+                  "zh": "导演助理",
+                  "en": "ASST. DIRECTOR"
+                },
+                "name": "毛毛"
+              },
+              {
+                "role": {
+                  "zh": "灯光设计",
+                  "en": "LIGHTING DESIGN"
+                },
+                "name": "大白"
+              },
+              {
+                "role": {
+                  "zh": "灯光师",
+                  "en": "LIGHTING OP."
+                },
+                "name": "石恒"
+              },
+              {
+                "role": {
+                  "zh": "激光设计",
+                  "en": "LASER DESIGN"
+                },
+                "name": "大召"
+              },
+              {
+                "role": {
+                  "zh": "视觉总监",
+                  "en": "VISUAL DIRECTOR"
+                },
+                "name": "HUD 陈喆",
+                "highlight": true
+              },
+              {
+                "role": {
+                  "zh": "视觉制作",
+                  "en": "VISUAL PROD."
+                },
+                "name": "FAKE · YICAI王一才 · 刘镇宇 · Jeffrey白逻彬 · Ewan Qian 钱誉文 · 濮仕珊 · 吴佳渝 · 张强"
+              },
+              {
+                "role": {
+                  "zh": "主VJ师",
+                  "en": "LEAD VJ"
+                },
+                "name": "吴琦"
+              },
+              {
+                "role": {
+                  "zh": "副VJ师",
+                  "en": "ASST. VJ"
+                },
+                "name": "Ember"
+              },
+              {
+                "role": {
+                  "zh": "提词器",
+                  "en": "PROMPTER"
+                },
+                "name": "徐牧之"
+              },
+              {
+                "role": {
+                  "zh": "舞美舞台设计",
+                  "en": "STAGE DESIGN"
+                },
+                "name": "焦阳"
+              }
+            ]
+          },
+          {
+            "num": "04",
+            "title": {
               "zh": "音乐组",
               "en": "Music Team"
             },
             "members": [
               {
-                "role": { "zh": "音乐总监", "en": "MUSIC DIRECTOR" },
+                "role": {
+                  "zh": "音乐总监",
+                  "en": "MUSIC DIRECTOR"
+                },
                 "name": "BINGO"
               },
               {
-                "role": { "zh": "PGM", "en": "PGM" },
+                "role": {
+                  "zh": "PGM",
+                  "en": "PGM"
+                },
                 "name": "KEST"
               },
               {
-                "role": { "zh": "鼓手", "en": "DRUMS" },
+                "role": {
+                  "zh": "鼓手",
+                  "en": "DRUMS"
+                },
                 "name": "徐彬可"
               },
               {
-                "role": { "zh": "管乐", "en": "BRASS & WINDS" },
+                "role": {
+                  "zh": "管乐",
+                  "en": "BRASS & WINDS"
+                },
                 "name": "杨源煜Billy"
               },
               {
-                "role": { "zh": "吉他手", "en": "GUITAR" },
+                "role": {
+                  "zh": "吉他手",
+                  "en": "GUITAR"
+                },
                 "name": "Nick-曾令伟"
               },
               {
-                "role": { "zh": "键盘手", "en": "KEYBOARDS" },
+                "role": {
+                  "zh": "键盘手",
+                  "en": "KEYBOARDS"
+                },
                 "name": "段柏翥"
               },
               {
-                "role": { "zh": "贝斯手", "en": "BASS" },
+                "role": {
+                  "zh": "贝斯手",
+                  "en": "BASS"
+                },
                 "name": "达力（鸿泽）"
+              },
+              {
+                "role": {
+                  "zh": "和声",
+                  "en": "BACKING VOCALS"
+                },
+                "name": "露崽 · 孟呈真 · YiYi"
               }
             ]
+          },
+          {
+            "num": "05",
+            "title": {
+              "zh": "舞蹈团队",
+              "en": "Dance Crew"
+            },
+            "members": [
+              {
+                "role": {
+                  "zh": "舞蹈总监",
+                  "en": "CHOREOGRAPHER"
+                },
+                "name": "Gali（徐辉）"
+              },
+              {
+                "role": {
+                  "zh": "舞蹈演员",
+                  "en": "DANCERS"
+                },
+                "name": "小宇（程宇鹏）· 军军（余勇军）· 小气鬼（沈钰君）· 丝丝（刘小庆）· 美丽（杨文丽）· 张嘉玺（张浩斌）· 小蔡（蔡振瑜）· 塞雅（林塞雅）"
+              }
+            ]
+          },
+          {
+            "num": "06",
+            "title": {
+              "zh": "调音团队",
+              "en": "Sound Mixing"
+            },
+            "unit": "北京博生兄弟文化传播有限公司 S.A.G",
+            "members": [
+              {
+                "role": {
+                  "zh": "音响总监",
+                  "en": "SOUND DIRECTOR"
+                },
+                "name": "姜北生"
+              },
+              {
+                "role": {
+                  "zh": "PA调音师",
+                  "en": "FOH ENGINEER"
+                },
+                "name": "LATTANZIO ERIC"
+              },
+              {
+                "role": {
+                  "zh": "Monitor音响师",
+                  "en": "MONITOR ENG."
+                },
+                "name": "王殿波"
+              },
+              {
+                "role": {
+                  "zh": "音响系统工程",
+                  "en": "SYSTEM ENG."
+                },
+                "name": "郑伟民 · 王双文"
+              }
+            ]
+          },
+          {
+            "num": "07",
+            "title": {
+              "zh": "工程制作",
+              "en": "Production Engineering"
+            },
+            "unit": "北京博生兄弟文化传播有限公司 S.A.G",
+            "members": [
+              {
+                "role": {
+                  "zh": "项目总统筹",
+                  "en": "PROJECT LEAD"
+                },
+                "name": "张思嘉"
+              },
+              {
+                "role": {
+                  "zh": "项目执行统筹",
+                  "en": "EXEC. COORD."
+                },
+                "name": "陈亚琦"
+              },
+              {
+                "role": {
+                  "zh": "舞台监督",
+                  "en": "STAGE MANAGER"
+                },
+                "name": "邢海泉"
+              },
+              {
+                "role": {
+                  "zh": "项目行政",
+                  "en": "ADMIN"
+                },
+                "name": "高玥"
+              },
+              {
+                "role": {
+                  "zh": "音响统筹",
+                  "en": "AUDIO COORD."
+                },
+                "name": "乔丽钢"
+              },
+              {
+                "role": {
+                  "zh": "音响",
+                  "en": "AUDIO CREW"
+                },
+                "name": "杨二朋 · 姜兴鹏 · 樊远征"
+              },
+              {
+                "role": {
+                  "zh": "乐器统筹",
+                  "en": "BACKLINE LEAD"
+                },
+                "name": "李志杰"
+              },
+              {
+                "role": {
+                  "zh": "乐器",
+                  "en": "BACKLINE"
+                },
+                "name": "马乐"
+              }
+            ]
+          },
+          {
+            "num": "08",
+            "title": {
+              "zh": "舞美工程",
+              "en": "Stage Hardware & FX"
+            },
+            "unit": "山东天晟华熠文化传媒有限公司",
+            "members": [
+              {
+                "role": {
+                  "zh": "硬体工程总监",
+                  "en": "HARDWARE DIR."
+                },
+                "name": "林宁"
+              },
+              {
+                "role": {
+                  "zh": "视频工程",
+                  "en": "VIDEO ENG."
+                },
+                "name": "张立达 · 金晖"
+              },
+              {
+                "role": {
+                  "zh": "灯光工程",
+                  "en": "LIGHTING ENG."
+                },
+                "name": "贺敦发 · 宁康"
+              },
+              {
+                "role": {
+                  "zh": "数控机械工程",
+                  "en": "KINETICS"
+                },
+                "name": "徐瑞 · 李闯"
+              },
+              {
+                "role": {
+                  "zh": "特效工程",
+                  "en": "SFX"
+                },
+                "name": "包芳哲 · 陈亚青"
+              }
+            ]
+          },
+          {
+            "num": "09",
+            "title": {
+              "zh": "导播团队",
+              "en": "Live Broadcast"
+            },
+            "unit": "广州晨淼文化传媒有限公司",
+            "members": [
+              {
+                "role": {
+                  "zh": "总导播",
+                  "en": "PGM DIRECTOR"
+                },
+                "name": "翟闯"
+              },
+              {
+                "role": {
+                  "zh": "导播助理",
+                  "en": "PGM ASST."
+                },
+                "name": "郑艾凌"
+              },
+              {
+                "role": {
+                  "zh": "摄像",
+                  "en": "CAMERAS"
+                },
+                "name": "吴晓观 · 冯浩耿 · 夏维飞 · 林显峰 · 安广东 · 牛建良 · 张志钊 · 王子奇 · 徐维高"
+              },
+              {
+                "role": {
+                  "zh": "技术",
+                  "en": "TECHNICAL"
+                },
+                "name": "黎钰坤 · 李立勤 · 卢泽霖 · 欧金文 · 谢鑫森 · 龙俊熙 · 符茹凯"
+              }
+            ]
+          },
+          {
+            "num": "10",
+            "title": {
+              "zh": "平面与周边",
+              "en": "Photography & Merch"
+            },
+            "members": [
+              {
+                "role": {
+                  "zh": "平面摄影",
+                  "en": "STILL PHOTO"
+                },
+                "name": "1073studio"
+              },
+              {
+                "role": {
+                  "zh": "直拍",
+                  "en": "FANCAM"
+                },
+                "name": "木南沐 · 还在起名的 AI"
+              },
+              {
+                "role": {
+                  "zh": "周边组",
+                  "en": "MERCHANDISE"
+                },
+                "name": "王妮妮 · 陆江洋 · 杨菲菲"
+              }
+            ]
+          },
+          {
+            "num": "11",
+            "title": {
+              "zh": "香氛团队",
+              "en": "Scent Experience"
+            },
+            "members": [
+              {
+                "role": {
+                  "zh": "香气创意官",
+                  "en": "CHIEF SCENT"
+                },
+                "name": "刘雅昕"
+              },
+              {
+                "role": {
+                  "zh": "设计师",
+                  "en": "DESIGNER"
+                },
+                "name": "普夕"
+              },
+              {
+                "role": {
+                  "zh": "香气体验官",
+                  "en": "EXPERIENCE"
+                },
+                "name": "梁天弛 · 何思尘"
+              },
+              {
+                "role": {
+                  "zh": "香气分享官",
+                  "en": "AMBASSADOR"
+                },
+                "name": "王杰"
+              },
+              {
+                "role": {
+                  "zh": "香气视觉",
+                  "en": "VISUAL"
+                },
+                "name": "张昊"
+              },
+              {
+                "role": {
+                  "zh": "香气创意",
+                  "en": "CREATIVE"
+                },
+                "name": "孙彦哲"
+              },
+              {
+                "role": {
+                  "zh": "香气执行",
+                  "en": "EXECUTION"
+                },
+                "name": "张笑文"
+              }
+            ]
+          },
+          {
+            "num": "12",
+            "title": {
+              "zh": "荧光棒团队",
+              "en": "Lightstick Tech"
+            },
+            "unit": "美角科技",
+            "members": [
+              {
+                "role": {
+                  "zh": "项目统筹",
+                  "en": "COORDINATOR"
+                },
+                "name": "王勇"
+              },
+              {
+                "role": {
+                  "zh": "项目运营",
+                  "en": "OPERATIONS"
+                },
+                "name": "何嘉威"
+              },
+              {
+                "role": {
+                  "zh": "现场运维",
+                  "en": "ON-SITE OPS"
+                },
+                "name": "陈德"
+              }
+            ]
+          },
+          {
+            "num": "13",
+            "title": {
+              "zh": "宣发与票务平台",
+              "en": "Media, Sponsor & Ticketing"
+            },
+            "members": [
+              {
+                "role": {
+                  "zh": "独家社交平台",
+                  "en": "SOCIAL"
+                },
+                "name": "微博"
+              },
+              {
+                "role": {
+                  "zh": "独家宣发合作",
+                  "en": "PR PARTNERS"
+                },
+                "name": "新浪娱乐 · 微博音乐 · 微博演出"
+              },
+              {
+                "role": {
+                  "zh": "特约赞助",
+                  "en": "SPONSOR"
+                },
+                "name": "三星"
+              },
+              {
+                "role": {
+                  "zh": "票务总代",
+                  "en": "TICKETING"
+                },
+                "name": "大麦"
+              },
+              {
+                "role": {
+                  "zh": "分销平台",
+                  "en": "DISTRIBUTION"
+                },
+                "name": "纷玩岛 · 猫眼 · 票星球 · 携程"
+              }
+            ]
+          }
+        ],
+        "notes": [
+          {
+            "label": {
+              "zh": "特别感谢",
+              "en": "SPECIAL THANKS"
+            },
+            "text": {
+              "zh": "胡彦斌团队",
+              "en": "Tiger Hu Team"
+            }
+          },
+          {
+            "label": {
+              "zh": "特殊致谢",
+              "en": "DEDICATION"
+            },
+            "text": {
+              "zh": "每一位今天及以往来45平米参观的朋友们 · 每一位永远关注陪伴45平米的小戒指们",
+              "en": "Every friend who has visited 45㎡ · Every fan who has stayed with 45㎡"
+            }
           }
         ]
       }
@@ -10774,6 +11360,282 @@
             }
           }
         ]
+      },
+      {
+        "type": "cast",
+        "compact": true,
+        "index": "CREDITS / CAST & CREW",
+        "heading": {
+          "zh": "完整演职人员表",
+          "en": "Full Cast & Production Credits"
+        },
+        "groups": [
+          {
+            "num": "01",
+            "title": {
+              "zh": "导演组",
+              "en": "Direction & Visuals"
+            },
+            "unit": "NOTF™",
+            "members": [
+              {
+                "role": {
+                  "zh": "艺术总监",
+                  "en": "ART DIRECTOR"
+                },
+                "name": "KANES 尤曜铭"
+              },
+              {
+                "role": {
+                  "zh": "总导演",
+                  "en": "SHOW DIRECTOR"
+                },
+                "name": "HUD 陈喆",
+                "highlight": true
+              },
+              {
+                "role": {
+                  "zh": "总制片",
+                  "en": "PRODUCER"
+                },
+                "name": "MISA 庄佳禾"
+              },
+              {
+                "role": {
+                  "zh": "执行导演",
+                  "en": "EXEC. DIRECTOR"
+                },
+                "name": "XIA夏天 · 4King"
+              },
+              {
+                "role": {
+                  "zh": "视觉总监",
+                  "en": "VISUAL DIRECTOR"
+                },
+                "name": "HUD 陈喆",
+                "highlight": true
+              },
+              {
+                "role": {
+                  "zh": "视觉制作",
+                  "en": "VISUAL PROD."
+                },
+                "name": "EMBER"
+              },
+              {
+                "role": {
+                  "zh": "主VJ师",
+                  "en": "LEAD VJ"
+                },
+                "name": "EMBER"
+              },
+              {
+                "role": {
+                  "zh": "副VJ师",
+                  "en": "ASST. VJ"
+                },
+                "name": "王壮"
+              },
+              {
+                "role": {
+                  "zh": "灯光设计",
+                  "en": "LIGHTING DESIGN"
+                },
+                "name": "大白"
+              },
+              {
+                "role": {
+                  "zh": "灯光师",
+                  "en": "LIGHTING OP."
+                },
+                "name": "冬笋 · 41"
+              }
+            ]
+          },
+          {
+            "num": "02",
+            "title": {
+              "zh": "音乐团队",
+              "en": "Music & Sound"
+            },
+            "members": [
+              {
+                "role": {
+                  "zh": "音乐总监",
+                  "en": "MUSIC DIRECTOR"
+                },
+                "name": "海大富"
+              },
+              {
+                "role": {
+                  "zh": "吉他",
+                  "en": "GUITAR"
+                },
+                "name": "Danny卫天恩"
+              },
+              {
+                "role": {
+                  "zh": "贝斯",
+                  "en": "BASS"
+                },
+                "name": "丁睿"
+              },
+              {
+                "role": {
+                  "zh": "鼓手",
+                  "en": "DRUMS"
+                },
+                "name": "小能"
+              },
+              {
+                "role": {
+                  "zh": "PGM",
+                  "en": "PGM"
+                },
+                "name": "Kest"
+              },
+              {
+                "role": {
+                  "zh": "PA",
+                  "en": "FOH ENGINEER"
+                },
+                "name": "李学彬"
+              },
+              {
+                "role": {
+                  "zh": "Monitor",
+                  "en": "MONITOR ENG."
+                },
+                "name": "于洋"
+              }
+            ]
+          },
+          {
+            "num": "03",
+            "title": {
+              "zh": "执行团队",
+              "en": "Tour Operations"
+            },
+            "members": [
+              {
+                "role": {
+                  "zh": "执行经纪",
+                  "en": "EXEC. MANAGER"
+                },
+                "name": "李嘉傲"
+              },
+              {
+                "role": {
+                  "zh": "巡演经理",
+                  "en": "TOUR MANAGER"
+                },
+                "name": "大叶"
+              },
+              {
+                "role": {
+                  "zh": "巡演宣传支持",
+                  "en": "TOUR PR"
+                },
+                "name": "cc"
+              },
+              {
+                "role": {
+                  "zh": "妆发",
+                  "en": "HAIR & MAKEUP"
+                },
+                "name": "李珞佳"
+              },
+              {
+                "role": {
+                  "zh": "平面摄影",
+                  "en": "STILL PHOTO"
+                },
+                "name": "阳梒"
+              }
+            ]
+          },
+          {
+            "num": "04",
+            "title": {
+              "zh": "主办、出品与制作支持",
+              "en": "Presenters, Venue & Film"
+            },
+            "members": [
+              {
+                "role": {
+                  "zh": "主办",
+                  "en": "PRESENTER"
+                },
+                "name": "刘清云工作室 h3R3Studio · 腾讯音乐集团｜腾讯音乐人"
+              },
+              {
+                "role": {
+                  "zh": "出品",
+                  "en": "PRODUCED BY"
+                },
+                "name": "刘清云工作室 h3R3Studio · 腾讯音乐人｜不凡现场"
+              },
+              {
+                "role": {
+                  "zh": "导摄纪录片",
+                  "en": "DOCUMENTARY"
+                },
+                "name": "吉术斋GeekShootJack"
+              },
+              {
+                "role": {
+                  "zh": "演出场地",
+                  "en": "VENUE"
+                },
+                "name": "回响之地·前滩馆"
+              },
+              {
+                "role": {
+                  "zh": "友情支持",
+                  "en": "SPECIAL SUPPORT"
+                },
+                "name": "MATRIX"
+              }
+            ]
+          },
+          {
+            "num": "05",
+            "title": {
+              "zh": "平台与宣发支持",
+              "en": "Platforms & Media Partners"
+            },
+            "members": [
+              {
+                "role": {
+                  "zh": "音乐平台支持",
+                  "en": "MUSIC PLATFORMS"
+                },
+                "name": "QQ音乐 · 酷狗音乐 · 全民K歌"
+              },
+              {
+                "role": {
+                  "zh": "票务平台",
+                  "en": "TICKETING"
+                },
+                "name": "鹅票票 · 大麦 · 秀动 · 抖音"
+              },
+              {
+                "role": {
+                  "zh": "独家社交平台",
+                  "en": "SOCIAL MEDIA"
+                },
+                "name": "微博"
+              },
+              {
+                "role": {
+                  "zh": "独家宣发合作",
+                  "en": "PR PARTNERS"
+                },
+                "name": "新浪娱乐 · 微博音乐 · 微博演出"
+              }
+            ]
+          }
+        ]
       }
     ],
     "awards": [],
@@ -11413,31 +12275,49 @@
             "unit": "MAIN CAST",
             "members": [
               {
-                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "role": {
+                  "zh": "WUUHAA兄弟团",
+                  "en": "WUUHAA BROTHERS"
+                },
                 "name": "邓超",
                 "sub": "邓超的小伙伴们"
               },
               {
-                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "role": {
+                  "zh": "WUUHAA兄弟团",
+                  "en": "WUUHAA BROTHERS"
+                },
                 "name": "陈赫",
                 "sub": "CHENHE STUDIO / 陈赫工作室"
               },
               {
-                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "role": {
+                  "zh": "WUUHAA兄弟团",
+                  "en": "WUUHAA BROTHERS"
+                },
                 "name": "鹿晗",
                 "sub": "鹿晗工作室 / LUHAN STUDIO"
               },
               {
-                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "role": {
+                  "zh": "WUUHAA兄弟团",
+                  "en": "WUUHAA BROTHERS"
+                },
                 "name": "范志毅"
               },
               {
-                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "role": {
+                  "zh": "WUUHAA兄弟团",
+                  "en": "WUUHAA BROTHERS"
+                },
                 "name": "宝石Gem",
                 "sub": "easyent. 壹枝花"
               },
               {
-                "role": { "zh": "WUUHAA兄弟团", "en": "WUUHAA BROTHERS" },
+                "role": {
+                  "zh": "WUUHAA兄弟团",
+                  "en": "WUUHAA BROTHERS"
+                },
                 "name": "王勉",
                 "sub": "MIAN STUDIO"
               }
@@ -11452,26 +12332,41 @@
             "unit": "GUESTS",
             "members": [
               {
-                "role": { "zh": "WUUHAA好友团", "en": "WUUHAA FRIENDS" },
+                "role": {
+                  "zh": "WUUHAA好友团",
+                  "en": "WUUHAA FRIENDS"
+                },
                 "name": "回春丹",
                 "sub": "HCD"
               },
               {
-                "role": { "zh": "WUUHAA好友团", "en": "WUUHAA FRIENDS" },
+                "role": {
+                  "zh": "WUUHAA好友团",
+                  "en": "WUUHAA FRIENDS"
+                },
                 "name": "池忍"
               },
               {
-                "role": { "zh": "WUUHAA好友团", "en": "WUUHAA FRIENDS" },
+                "role": {
+                  "zh": "WUUHAA好友团",
+                  "en": "WUUHAA FRIENDS"
+                },
                 "name": "陆虎",
                 "sub": "LT STUDIO"
               },
               {
-                "role": { "zh": "WUUHAA好友团", "en": "WUUHAA FRIENDS" },
+                "role": {
+                  "zh": "WUUHAA好友团",
+                  "en": "WUUHAA FRIENDS"
+                },
                 "name": "队长YoungCaptain",
                 "sub": "队长团队"
               },
               {
-                "role": { "zh": "WUUHAA好友团", "en": "WUUHAA FRIENDS" },
+                "role": {
+                  "zh": "WUUHAA好友团",
+                  "en": "WUUHAA FRIENDS"
+                },
                 "name": "金志文",
                 "sub": "金志文工作室 J.Z.W STUDIO / 金志文音乐工作室"
               }
@@ -11486,72 +12381,120 @@
             "wide": true,
             "members": [
               {
-                "role": { "zh": "舞台导演团队", "en": "STAGE DIRECTION TEAM" },
+                "role": {
+                  "zh": "舞台导演团队",
+                  "en": "STAGE DIRECTION TEAM"
+                },
                 "name": "NOTF™",
                 "highlight": true
               },
               {
-                "role": { "zh": "舞台灯光团队", "en": "STAGE LIGHTING TEAM" },
+                "role": {
+                  "zh": "舞台灯光团队",
+                  "en": "STAGE LIGHTING TEAM"
+                },
                 "name": "SLAP"
               },
               {
-                "role": { "zh": "演出VJ团队", "en": "LIVE VJ & VISUAL TEAM" },
+                "role": {
+                  "zh": "演出VJ团队",
+                  "en": "LIVE VJ & VISUAL TEAM"
+                },
                 "name": "0811 VISION"
               },
               {
-                "role": { "zh": "音乐制作", "en": "MUSIC PRODUCTION" },
+                "role": {
+                  "zh": "音乐制作",
+                  "en": "MUSIC PRODUCTION"
+                },
                 "name": "HSH (#HUSTLEHARD#) 成都哈搜哈音乐团队",
                 "sub": "special thanks to 老舅"
               },
               {
-                "role": { "zh": "现场乐队", "en": "LIVE BAND" },
+                "role": {
+                  "zh": "现场乐队",
+                  "en": "LIVE BAND"
+                },
                 "name": "金志文乐队",
                 "sub": "special thanks to 志文哥"
               },
               {
-                "role": { "zh": "PA团队", "en": "PA SOUND TEAM" },
+                "role": {
+                  "zh": "PA团队",
+                  "en": "PA SOUND TEAM"
+                },
                 "name": "MaxTeam",
                 "sub": "special thanks to 鹿哥"
               },
               {
-                "role": { "zh": "舞蹈团队", "en": "DANCE TEAM" },
+                "role": {
+                  "zh": "舞蹈团队",
+                  "en": "DANCE TEAM"
+                },
                 "name": "S.T.C. (Saint The Crown)"
               },
               {
-                "role": { "zh": "舞台舞美", "en": "STAGE DESIGN & SCENICS" },
+                "role": {
+                  "zh": "舞台舞美",
+                  "en": "STAGE DESIGN & SCENICS"
+                },
                 "name": "PPG 完美演出"
               },
               {
-                "role": { "zh": "导摄团队", "en": "BROADCAST & CAMERA TEAM" },
+                "role": {
+                  "zh": "导摄团队",
+                  "en": "BROADCAST & CAMERA TEAM"
+                },
                 "name": "DMG 莱谷文化"
               },
               {
-                "role": { "zh": "宣传推广团队", "en": "PUBLICITY & PROMOTION" },
+                "role": {
+                  "zh": "宣传推广团队",
+                  "en": "PUBLICITY & PROMOTION"
+                },
                 "name": "三逸传媒 (SANYI MEDIA)"
               },
               {
-                "role": { "zh": "落地执行及制片保障", "en": "ON-SITE EXECUTION & PRODUCTION" },
+                "role": {
+                  "zh": "落地执行及制片保障",
+                  "en": "ON-SITE EXECUTION & PRODUCTION"
+                },
                 "name": "杭州睿励文化传媒有限公司"
               },
               {
-                "role": { "zh": "互动置景及道具", "en": "INTERACTIVE SCENICS & PROPS" },
+                "role": {
+                  "zh": "互动置景及道具",
+                  "en": "INTERACTIVE SCENICS & PROPS"
+                },
                 "name": "SY·CG 南京宿元文化传媒有限公司"
               },
               {
-                "role": { "zh": "安保团队", "en": "SECURITY TEAM" },
+                "role": {
+                  "zh": "安保团队",
+                  "en": "SECURITY TEAM"
+                },
                 "name": "南京市保安服务有限公司大厂分公司"
               },
               {
-                "role": { "zh": "救援保障", "en": "RESCUE & SAFETY SUPPORT" },
+                "role": {
+                  "zh": "救援保障",
+                  "en": "RESCUE & SAFETY SUPPORT"
+                },
                 "name": "BSR 南京青蓝救援服务有限公司"
               },
               {
-                "role": { "zh": "志愿者团队", "en": "VOLUNTEER TEAM" },
+                "role": {
+                  "zh": "志愿者团队",
+                  "en": "VOLUNTEER TEAM"
+                },
                 "name": "鸣、門",
                 "sub": "感谢全场646位志愿者的辛勤劳动！"
               },
               {
-                "role": { "zh": "保洁团队", "en": "CLEANING & VENUE CARE" },
+                "role": {
+                  "zh": "保洁团队",
+                  "en": "CLEANING & VENUE CARE"
+                },
                 "name": "感谢全场198位保洁人员的辛勤劳动！"
               }
             ]
@@ -11565,39 +12508,66 @@
             "wide": true,
             "members": [
               {
-                "role": { "zh": "场地支持单位", "en": "VENUE SUPPORT" },
+                "role": {
+                  "zh": "场地支持单位",
+                  "en": "VENUE SUPPORT"
+                },
                 "name": "iN 音你文化"
               },
               {
-                "role": { "zh": "交通接驳支持单位", "en": "SHUTTLE & TRANSIT SUPPORT" },
+                "role": {
+                  "zh": "交通接驳支持单位",
+                  "en": "SHUTTLE & TRANSIT SUPPORT"
+                },
                 "name": "南京江北新区公交客运有限公司\n南京扬子浦口公交客运有限公司"
               },
               {
-                "role": { "zh": "医疗救援支持单位", "en": "MEDICAL & EMERGENCY SUPPORT" },
+                "role": {
+                  "zh": "医疗救援支持单位",
+                  "en": "MEDICAL & EMERGENCY SUPPORT"
+                },
                 "name": "江北院区（南京鼓楼医院集团江北国际医院）\n南京医科大学第四附属医院\n南京市浦口人民医院 / 江苏省人民医院浦口分院\n南京江北新区公共卫生服务中心"
               },
               {
-                "role": { "zh": "票务独家代理", "en": "EXCLUSIVE TICKETING PARTNER" },
+                "role": {
+                  "zh": "票务独家代理",
+                  "en": "EXCLUSIVE TICKETING PARTNER"
+                },
                 "name": "大麦"
               },
               {
-                "role": { "zh": "资源支持合作伙伴", "en": "RESOURCE & BRAND PARTNERS" },
+                "role": {
+                  "zh": "资源支持合作伙伴",
+                  "en": "RESOURCE & BRAND PARTNERS"
+                },
                 "name": "高德打车\n三森万物 (SENSEWOOD)\nFLORACARE 百花萃\nheir COSMETICS\n华熙生物 × MedRepair 米蓓尔\n华熙生物 × Bio-MESO 肌活"
               },
               {
-                "role": { "zh": "特别鸣谢", "en": "SPECIAL THANKS" },
+                "role": {
+                  "zh": "特别鸣谢",
+                  "en": "SPECIAL THANKS"
+                },
                 "name": "腾讯视频\niQIYI 爱奇艺"
               },
               {
-                "role": { "zh": "联合主办及承办方", "en": "CO-HOST & ORGANIZER" },
+                "role": {
+                  "zh": "联合主办及承办方",
+                  "en": "CO-HOST & ORGANIZER"
+                },
                 "name": "Seek Institute（找·理想·文化）"
               },
               {
-                "role": { "zh": "制作方", "en": "PRODUCER" },
+                "role": {
+                  "zh": "制作方",
+                  "en": "PRODUCER"
+                },
                 "name": "合心传媒 (HEXIN MEDIA)"
               },
               {
-                "role": { "zh": "出品方及主办方", "en": "PRESENTER & HOST" },
+                "role": {
+                  "zh": "出品方及主办方",
+                  "en": "PRESENTER & HOST"
+                },
                 "name": "蓝天下传媒集团 (BLUE SKY MEDIA GROUP)",
                 "highlight": true
               }

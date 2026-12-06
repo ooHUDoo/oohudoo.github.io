@@ -5990,8 +5990,9 @@ App.Detail = (() => {
         case 'cast': {
           const groups = (block.groups || []).filter((g) => g && Array.isArray(g.members) && g.members.length);
           if (!groups.length) break;
+          const isCompact = !!block.compact;
           const sec = document.createElement('section');
-          sec.className = 'ed-block ed-cast';
+          sec.className = 'ed-block ed-cast' + (isCompact ? ' ed-cast--compact' : '');
           const headText = App.loc(block.heading);
           if (block.index || headText) {
             const head = document.createElement('div');
@@ -6009,6 +6010,95 @@ App.Detail = (() => {
               head.appendChild(h);
             }
             sec.appendChild(head);
+          }
+
+          if (isCompact) {
+            const sheet = document.createElement('div');
+            sheet.className = 'cast-sheet';
+
+            const cols = document.createElement('div');
+            cols.className = 'cast-sheet__cols';
+
+            groups.forEach((grp, gIdx) => {
+              const dept = document.createElement('div');
+              dept.className = 'cast-dept';
+
+              const dHead = document.createElement('div');
+              dHead.className = 'cast-dept__head';
+
+              const dTitleRow = document.createElement('div');
+              dTitleRow.className = 'cast-dept__title-row';
+              const dNum = document.createElement('span');
+              dNum.className = 'cast-dept__num';
+              dNum.textContent = grp.num || String(gIdx + 1).padStart(2, '0');
+              const dTitle = document.createElement('h3');
+              dTitle.className = 'cast-dept__title';
+              dTitle.textContent = App.loc(grp.title);
+              dTitleRow.append(dNum, dTitle);
+              dHead.appendChild(dTitleRow);
+
+              const unitText = App.loc(grp.unit);
+              if (unitText) {
+                const dUnit = document.createElement('div');
+                dUnit.className = 'cast-dept__unit';
+                dUnit.textContent = unitText;
+                dHead.appendChild(dUnit);
+              }
+              dept.appendChild(dHead);
+
+              const list = document.createElement('dl');
+              list.className = 'cast-dept__list';
+              grp.members.forEach((m) => {
+                const roleText = App.loc(m.role);
+                const nameText = App.loc(m.name);
+                if (!roleText && !nameText) return;
+                const row = document.createElement('div');
+                row.className = 'cast-dept__row' + (m.highlight ? ' is-highlight' : '');
+                const dt = document.createElement('dt');
+                dt.className = 'cast-dept__role';
+                dt.textContent = roleText;
+                const dd = document.createElement('dd');
+                dd.className = 'cast-dept__name';
+                dd.textContent = nameText;
+                row.append(dt, dd);
+                list.appendChild(row);
+              });
+
+              dept.appendChild(list);
+              cols.appendChild(dept);
+            });
+
+            sheet.appendChild(cols);
+
+            const notes = (block.notes || []).filter((n) => n && (App.loc(n.label) || App.loc(n.text)));
+            if (notes.length) {
+              const foot = document.createElement('div');
+              foot.className = 'cast-sheet__notes';
+              notes.forEach((n) => {
+                const item = document.createElement('div');
+                item.className = 'cast-sheet__note';
+                const lbl = App.loc(n.label);
+                if (lbl) {
+                  const sLbl = document.createElement('span');
+                  sLbl.className = 'cast-sheet__note-label';
+                  sLbl.textContent = lbl;
+                  item.appendChild(sLbl);
+                }
+                const txt = App.loc(n.text);
+                if (txt) {
+                  const sTxt = document.createElement('span');
+                  sTxt.className = 'cast-sheet__note-text';
+                  sTxt.textContent = txt;
+                  item.appendChild(sTxt);
+                }
+                foot.appendChild(item);
+              });
+              sheet.appendChild(foot);
+            }
+
+            sec.appendChild(sheet);
+            blocksWrap.appendChild(sec);
+            break;
           }
 
           const wrap = document.createElement('div');
